@@ -1,7 +1,10 @@
 # Stromstand
 
-Offline-Web-App (PWA) zum Erfassen von PV-, Einspeise-, Bezugs- und Wasserzähler mit Zahlungen, Grafiken, Jahresvergleich, PDF- und CSV-Export.
+Offline-Web-App (PWA) zum Erfassen von Strom-, PV-, Einspeise- und Wasserzählern – mit Zahlungen/Abschlägen, Grafiken, Jahresvergleich, Zählerwechseln, Kamera-Ablesung, PDF- und CSV-Export.
 
-- Läuft komplett im Browser, Daten bleiben ausschließlich auf dem Gerät (IndexedDB).
-- Dieses Repository enthält **keine persönlichen Daten** – die Startdaten werden in der App per Datei geladen.
+- Läuft komplett auf dem Gerät, Daten und Fotos bleiben lokal (IndexedDB).
+- Einrichtungs-Assistent für neue Nutzer, Photovoltaik und Wasser optional.
+- Dieses Repository enthält **keine persönlichen Daten**.
 - Installation: Seite in Safari öffnen → Teilen → „Zum Home-Bildschirm“.
+
+Version 1.1.2
