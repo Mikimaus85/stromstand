@@ -38,6 +38,7 @@ nav.tabs a{padding:8px 14px;border-radius:8px;color:#C9CFD2;font-weight:600}
 nav.tabs a.on{background:#2D3438;color:#fff}
 .years{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 0 12px;max-width:1240px;margin:0 auto;scrollbar-width:none}
 .years::-webkit-scrollbar{display:none}
+.years{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent);padding-inline:12px}
 .years button{flex:none;scroll-snap-align:center;border:1px solid #3A4246;background:transparent;color:#DDE2E4;border-radius:999px;padding:7px 14px;font:600 16px -apple-system,system-ui,sans-serif;min-height:38px;cursor:pointer}
 .years button.on{background:var(--sun);border-color:var(--sun);color:#1E2326}
 main{max-width:1240px;margin:0 auto;padding:18px max(4vw,14px) 30px}
@@ -153,7 +154,44 @@ details.fold>summary::after{content:"";width:10px;height:10px;border-right:2.5px
 details.fold[open]>summary::after{transform:rotate(-135deg)}
 details.fold[open]>summary{margin-bottom:12px}
 details.plain>summary{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
-@media (orientation:landscape) and (max-height:520px){header{position:static;padding-top:6px}.years{padding:6px 0}.bar{padding:2px 4px calc(2px + var(--safeB))}.bar a{min-height:40px;font-size:0;gap:0}.bar svg{width:22px;height:22px}body{padding-bottom:calc(50px + var(--safeB));padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}h1{font-size:26px}}
+/* Handy quer: Navigation als Leiste links, Kopf einzeilig, Diagramme an die Höhe angepasst */
+.ocrgrid{display:block}
+@media (orientation:landscape) and (max-height:520px){
+  :root{--rail:calc(68px + env(safe-area-inset-left,0px))}
+  body{padding:0 env(safe-area-inset-right,0px) 0 var(--rail)!important}
+  header{position:sticky;top:0;display:flex;align-items:center;gap:14px;padding:calc(6px + var(--safeT)) max(3vw,12px) 6px}
+  header .top{margin:0;flex:none;max-width:none;gap:10px}
+  header .brand{font-size:17px}
+  .sync span{display:none}
+  .years{flex:1;margin:0;padding:4px 12px;max-width:none}
+  .years button{min-height:38px;padding:6px 12px}
+  nav.tabs{display:none!important}
+  .bar{display:flex!important;flex-direction:column;justify-content:center;gap:2px;top:0;bottom:0;left:0;right:auto;width:var(--rail);padding:6px 0 6px env(safe-area-inset-left,0px);border-top:0;border-right:1px solid #2D3438}
+  .bar a{min-height:46px;font-size:10px;gap:2px}
+  .bar a .dot{left:calc(50% + 6px)}
+  .bar svg{width:22px;height:22px}
+  main{padding:12px max(3vw,14px) 24px}
+  h1{font-size:24px;margin:2px 0 4px}
+  .sub{margin-bottom:10px}
+  .fig{height:min(260px,64vh)}
+  .fig.tall{height:min(320px,72vh)}
+  .toast{bottom:16px}
+  .modal{align-items:center}
+  .sheet{border-radius:18px;max-height:94vh;max-width:min(620px,calc(100vw - var(--rail) - 24px));margin-left:var(--rail);padding-bottom:18px}
+  .sheet.wide{max-width:min(900px,calc(100vw - var(--rail) - 24px))}
+  .sheet .sticky{bottom:-18px;margin-bottom:-18px;padding-bottom:12px}
+  .ocrgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+  .ocrbox canvas{max-height:calc(94vh - 170px)}
+  .sheet h2{margin-bottom:4px}
+  .sheet .actions.sticky{gap:8px;padding-top:8px}
+  .sheet .actions.sticky{flex-wrap:nowrap}
+  .sheet .actions.sticky .btn{min-height:40px;padding:8px 10px;font-size:14px;flex:1 1 auto;white-space:nowrap;margin:0}
+  .sheet .hint,.sheet .sub{font-size:14px}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:700px){
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
 .up{color:var(--neg)}.down{color:var(--pos)}
 .bar svg{width:24px;height:24px}
@@ -390,7 +428,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
 const EMPTY_SEED={y:{},y2014:[],water:[]};
 let SEED = EMPTY_SEED;
 let LOCK = '2026-12';                 // ab hier frei erfassbar (wird aus den Daten berechnet)
-const APP_VERSION='1.1.2';
+const APP_VERSION='1.1.3';
 const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const MONL = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const C = {prod:'#F2B705',self:'#F26B21',feed:'#1B9AAA',grid:'#5B5FC7',net:'#9AA3A8',water:'#2E86DE'};
@@ -808,13 +846,13 @@ function camDraw(){
 }
 function openCamSheet(x){
   const isW=x==='w', unit=isW?'m³':'kWh', dec=(S.cfg.dec||{})[x];
-  $('#sheet').innerHTML=`<h2>${MNAME[x]} ablesen</h2>
+  $('#sheet').classList.add('wide'); $('#sheet').innerHTML=`<h2>${MNAME[x]} ablesen</h2>
    <p class="note" style="margin-top:0">Ziehe mit dem Finger einen Rahmen <b>nur um die Ziffern</b> des Zählwerks. Danach „Zahl erkennen“.</p>
-   <div class="ocrbox" id="ocrBox"><canvas id="ocrCv"></canvas></div>
+   <div class="ocrgrid"><div class="ocrbox" id="ocrBox"><canvas id="ocrCv"></canvas></div><div>
    <label class="chk" style="color:var(--ink)"><input type="checkbox" id="ocrDec" ${dec?'checked':''}> Letzte Ziffer ist eine Nachkommastelle (rote Ziffer)</label>
    <div class="prog" id="ocrProg" hidden><i></i></div><p class="note" id="ocrMsg"></p>
    <div class="chips res" id="ocrRes"></div>
-   <label class="f">Erkannter Zählerstand (${unit}) – bitte prüfen<input id="ocrVal" inputmode="decimal"></label>
+   <label class="f">Erkannter Zählerstand (${unit}) – bitte prüfen<input id="ocrVal" inputmode="decimal"></label></div></div>
    <div class="actions sticky"><button class="btn" id="ocrGo">Zahl erkennen</button><button class="btn dark" id="ocrOk">Übernehmen</button><button class="btn ghost" id="ocrX">Schließen</button><button class="btn red" id="ocrDel">Foto löschen</button></div>`;
   $('#modal').classList.add('on');
   const cv=$('#ocrCv'); cv.width=camImg.width; cv.height=camImg.height;
@@ -1161,7 +1199,7 @@ function openEdit(key){
   $('#edSave').onclick=()=>{const o={}; F.forEach(([k])=>{const n=pnum($('#ed-'+k).value); if(n!=null)o[k]=n;}); S.edits[key]=o; save(); closeModal(); renderAll(); toast('Korrektur gespeichert');};
   if($('#edReset')) $('#edReset').onclick=()=>{delete S.edits[key]; save(); closeModal(); renderAll(); toast('Original wiederhergestellt');};
 }
-function closeModal(){$('#modal').classList.remove('on');}
+function closeModal(){$('#modal').classList.remove('on'); $('#sheet').classList.remove('wide');}
 function ask(text,yes,cb){
   $('#sheet').innerHTML=`<h2>${esc(text)}</h2><div class="actions"><button class="btn red" id="aYes">${esc(yes)}</button><button class="btn ghost" id="aNo">Abbrechen</button></div>`;
   $('#modal').classList.add('on'); $('#aNo').onclick=closeModal; $('#aYes').onclick=()=>{closeModal();cb();};

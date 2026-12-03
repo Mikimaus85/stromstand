@@ -1,5 +1,5 @@
 // Stromstand – Offline-Cache. Bei jedem Update VERSION erhöhen.
-const VERSION = 'stromstand-v4';
+const VERSION = 'stromstand-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   './hilfe.html', './datenschutz.html', './impressum.html', './erinnerung.ics', './erinnerung-wasser.ics'];
 const RUNTIME = 'stromstand-ocr';   // Texterkennung (Tesseract) vom CDN
