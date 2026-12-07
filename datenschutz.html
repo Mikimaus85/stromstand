@@ -1,18 +1,51 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Datenschutzerklärung – Stromstand</title>
-<style>:root{color-scheme:light dark}body{margin:0;font:16px/1.6 -apple-system,system-ui,sans-serif;background:light-dark(#F5F5F2,#121517);color:light-dark(#16191B,#ECEEEF)}
-header{background:#1E2326;color:#fff;padding:18px 20px}header b{background:#FFC21A;color:#1E2326;border-radius:5px;padding:1px 7px;margin-right:8px}
-main{max-width:760px;margin:0 auto;padding:20px}h1{font-size:28px;line-height:1.15;margin:8px 0 16px}h2{font-size:19px;margin:26px 0 6px}
-.ph{background:#FFF3C4;color:#5a4500;border-radius:4px;padding:0 4px}.note{font-size:14px;opacity:.75}a{color:#2E86DE}details{background:light-dark(#fff,#1B2023);border-radius:12px;padding:12px 16px;margin:10px 0}summary{font-weight:700;cursor:pointer}</style></head>
-<body><header><b>kWh</b>Stromstand</header><main><h1>Datenschutzerklärung</h1>
-<h2>1. Verantwortlicher</h2><p><span class="ph">[Vorname Nachname]</span>, <span class="ph">[Anschrift]</span>, E-Mail: <span class="ph">[E-Mail-Adresse]</span></p>
-<h2>2. Grundsatz: Deine Daten bleiben auf deinem Gerät</h2>
-<p>Stromstand speichert alle Eingaben (Zählerstände, Tarife, Zählernummern, Name/Adresse aus den Einstellungen) sowie Zählerfotos ausschließlich lokal im Speicher deines Geräts (Browser-Speicher „IndexedDB“). Es gibt kein Benutzerkonto, keinen Server mit deinen Daten, keine Cookies zu Werbe- oder Analysezwecken und kein Tracking. Wir erhalten keinerlei Kenntnis von deinen Daten.</p>
-<h2>3. Hosting der App</h2>
-<p>Die App-Dateien werden über GitHub Pages (GitHub, Inc., USA) bereitgestellt. Beim Abruf der App verarbeitet GitHub technisch notwendige Verbindungsdaten (z. B. IP-Adresse, Zeitpunkt, Browser) in Server-Protokollen, um die Seite auszuliefern und die Sicherheit zu gewährleisten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Näheres in der Datenschutzerklärung von GitHub.</p>
-<h2>4. Zahlenerkennung aus Fotos</h2>
-<p>Für das automatische Ablesen von Zählerfotos lädt die App beim ersten Gebrauch die Erkennungs-Software Tesseract.js vom Dienst jsDelivr (cdn.jsdelivr.net). Dabei wird deine IP-Adresse an jsDelivr übermittelt. Die Fotos selbst werden ausschließlich auf deinem Gerät ausgewertet und nicht übertragen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Bereitstellung der von dir angeforderten Funktion).</p>
-<h2>5. Kamera</h2><p>Auf die Kamera bzw. Fotomediathek greift die App nur zu, wenn du selbst „📷 Foto &amp; ablesen“ antippst.</p>
-<h2>6. Sicherungen und Exporte</h2><p>Sicherungen (JSON), CSV- und PDF-Dateien werden nur erzeugt, wenn du sie anforderst, und über das Teilen-Menü deines Geräts an den von dir gewählten Ort gegeben (z. B. iCloud Drive). Für diese Ablageorte gelten die Bedingungen des jeweiligen Anbieters.</p>
-<h2>7. Löschen</h2><p>Du kannst deine Daten jederzeit in der App unter „Optionen → Eigene Einträge zurücksetzen“ löschen oder vollständig, indem du die App vom Home-Bildschirm entfernst bzw. die Website-Daten in den Safari-Einstellungen löschst.</p>
-<h2>8. Deine Rechte</h2><p>Soweit personenbezogene Daten verarbeitet werden, hast du das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</p>
-<p class="note">Stand: Dezember 2026 · Vorlage – vor der Veröffentlichung ausfüllen und rechtlich prüfen lassen.</p><p class="note" style="margin-top:30px"><a href="./">← zurück zur App</a></p></main></body></html>
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#1E2326"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Datenschutzerklärung – Stromstand</title>
+<style>:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,system-ui,sans-serif;background:light-dark(#F5F5F2,#121517);color:light-dark(#16191B,#ECEEEF);-webkit-text-size-adjust:100%}
+header{background:#1E2326;color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));position:sticky;top:0;z-index:2}
+.brand{font-weight:800;font-size:18px}.brand b{background:#FFC21A;color:#1E2326;border-radius:5px;padding:1px 7px;margin-right:8px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:10px -6px 0;padding-bottom:8px}nav::-webkit-scrollbar{display:none}
+nav a{color:#C9D0D3;text-decoration:none;white-space:nowrap;padding:8px 10px;border-radius:9px;font-size:15px;min-height:40px;display:inline-flex;align-items:center}nav a.on{background:#FFC21A;color:#1E2326;font-weight:700}
+main{max-width:760px;margin:0 auto;padding:20px max(20px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+h1{font-size:28px;line-height:1.15;margin:8px 0 16px}h2{font-size:19px;margin:26px 0 6px}p,li{max-width:68ch}
+.ph{background:#FFF3C4;color:#5a4500;border-radius:4px;padding:0 4px}.note{font-size:14px;opacity:.75}a{color:#2E86DE}
+.box{background:light-dark(#fff,#1B2023);border-radius:12px;padding:12px 16px;margin:10px 0}
+details{background:light-dark(#fff,#1B2023);border-radius:12px;padding:12px 16px;margin:10px 0}summary{font-weight:700;cursor:pointer}</style><script src="anbieter.js"></script></head>
+<body><header><div class="brand"><b>kWh</b>Stromstand</div><nav><a href="./">Zur App</a><a href="hilfe.html">Hilfe</a><a href="impressum.html">Impressum</a><a href="datenschutz.html" class=on>Datenschutz</a><a href="nutzungsbedingungen.html">Nutzungsbedingungen</a></nav></header><main><h1>Datenschutzerklärung</h1>
+
+<div class="box"><b>Kurzfassung:</b> Der Anbieter von Stromstand erhebt und speichert keine Daten von dir. Es gibt kein Benutzerkonto, keinen Server mit deinen Daten, keine Cookies, keine Werbung, kein Tracking und keine Analyse. Alles, was du eingibst, bleibt auf deinem Gerät – auf Wunsch mit Passwort verschlüsselt.</div>
+
+<h2>1. Verantwortlicher</h2>
+<p>Verantwortlich für die Bereitstellung dieser App und Website im Sinne der Datenschutz-Grundverordnung (DSGVO):<br><span data-v="name" class="ph">[Name]</span><br><span data-v="street" class="ph">[Straße und Hausnummer]</span><br><span data-v="city" class="ph">[PLZ und Ort]</span><br><span data-v="country" class="ph">Deutschland</span><br>E-Mail: <a data-v="mail" data-mail class="ph">[E-Mail-Adresse]</a></p>
+<p>Für die Daten, die du selbst in der App verarbeitest (Zählerstände, Namen, Adressen), bist du verantwortlich. Der Anbieter hat darauf keinen Zugriff. Nutzt du die App nur für deinen Haushalt, gilt für diese Daten die Ausnahme für persönliche und familiäre Tätigkeiten (Art. 2 Abs. 2 lit. c DSGVO).</p>
+
+<h2>2. Daten auf deinem Gerät</h2>
+<p>Stromstand speichert Zählerstände, Tarife, Zählernummern, Sondereinträge, die Angaben unter „Meine Daten“ sowie Zählerfotos ausschließlich lokal im Speicher deines Geräts (Browser-Speicher „IndexedDB“). Diese Daten werden nicht an den Anbieter oder an Dritte übertragen.</p>
+<p><b>App-Sperre (optional):</b> Richtest du unter „Optionen → Datenschutz &amp; Sicherheit“ ein Passwort ein, werden alle Daten und Fotos mit AES-256-GCM verschlüsselt. Der Schlüssel wird mit PBKDF2-SHA-256 (600.000 Runden) aus deinem Passwort bzw. dem Wiederherstellungscode abgeleitet. Passwort und Code werden nicht gespeichert – ohne sie kann niemand die Daten öffnen, auch nicht der Anbieter.</p>
+
+<h2>3. Bereitstellung der App (Hosting)</h2>
+<p>Die App-Dateien werden über GitHub Pages bereitgestellt (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Beim Abruf verarbeitet GitHub technisch notwendige Verbindungsdaten (IP-Adresse, Zeitpunkt, abgerufene Datei, Browser) in Server-Protokollen, um die Seite auszuliefern und vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse liegt in der sicheren Bereitstellung der App. Eine Übermittlung in die USA ist möglich; GitHub ist nach dem EU-US Data Privacy Framework zertifiziert (Angemessenheitsbeschluss, Art. 45 DSGVO). Nach dem ersten Start läuft die App aus dem Speicher deines Geräts; GitHub wird dann nur noch für Updates abgefragt.</p>
+
+<h2>4. Zahlenerkennung aus Fotos (nur mit Einwilligung)</h2>
+<p>Für das automatische Ablesen von Zählerfotos braucht die App einmalig die Erkennungs-Software Tesseract.js. Sie wird erst geladen, nachdem du in der App ausdrücklich zugestimmt hast, und zwar vom Dienst jsDelivr (Volentio JSD Limited, England und Wales; ausgeliefert über weltweite Server-Netze). Dabei wird deine IP-Adresse an jsDelivr übertragen. Danach liegt die Software auf deinem Gerät und funktioniert offline.</p>
+<p>Die Fotos selbst werden ausschließlich auf deinem Gerät ausgewertet und nie übertragen. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Du kannst sie jederzeit unter „Optionen → Datenschutz &amp; Sicherheit“ widerrufen; die Rechtmäßigkeit der bisherigen Verarbeitung bleibt davon unberührt. Ohne Einwilligung tippst du die Zahl einfach ein.</p>
+
+<h2>5. Kamera und Fotos</h2>
+<p>Auf Kamera oder Fotomediathek greift die App nur zu, wenn du selbst „📷 Foto &amp; ablesen“ antippst. Fotos werden verkleinert beim jeweiligen Monat gespeichert und lassen sich einzeln löschen.</p>
+
+<h2>6. Kalender-Erinnerung</h2>
+<p>Die Ablese-Erinnerung ist eine Kalenderdatei (.ics), die dein Gerät in den Kalender übernimmt. Dabei werden keine Daten an den Anbieter übertragen.</p>
+
+<h2>7. Sicherungen und Exporte</h2>
+<p>Sicherungen (.json), CSV- und PDF-Dateien entstehen nur, wenn du sie anforderst, und gehen über das Teilen-Menü deines Geräts an den Ort, den du wählst (z. B. iCloud Drive). Ist die App-Sperre aktiv, werden Sicherungen verschlüsselt. Für die gewählten Ablageorte gelten die Bedingungen des jeweiligen Anbieters.</p>
+
+<h2>8. Speicherdauer und Löschen</h2>
+<p>Die Daten bleiben auf deinem Gerät, bis du sie löschst: einzelne Einträge und Fotos in der App, alles unter „Optionen → Datenschutz &amp; Sicherheit → Alle Daten löschen“, oder durch Entfernen der App vom Home-Bildschirm bzw. Löschen der Website-Daten in den Safari-Einstellungen.</p>
+
+<h2>9. Deine Rechte</h2>
+<p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21) sowie auf Widerruf erteilter Einwilligungen (Art. 7 Abs. 3). Da der Anbieter keine Daten von dir speichert, kannst du die meisten Rechte direkt in der App ausüben (Export = Datenübertragbarkeit, Löschen). Für Daten bei GitHub oder jsDelivr wende dich an diese Anbieter.</p>
+<p>Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, z. B. bei der für den Anbieter zuständigen Behörde: Der Hessische Beauftragte für Datenschutz und Informationsfreiheit, Gustav-Stresemann-Ring 1, 65189 Wiesbaden.</p>
+
+<h2>10. Sonstiges</h2>
+<p>Es findet keine automatisierte Entscheidungsfindung oder Profilbildung statt. Du bist nicht verpflichtet, Daten anzugeben; ohne Zählerstände kann die App allerdings nichts berechnen.</p>
+<p class="note">Stand: Dezember 2026</p>
+
+<p class="note" style="margin-top:30px">Stromstand · Version 1.2.0</p></main></body></html>

@@ -154,6 +154,18 @@ details.fold>summary::after{content:"";width:10px;height:10px;border-right:2.5px
 details.fold[open]>summary::after{transform:rotate(-135deg)}
 details.fold[open]>summary{margin-bottom:12px}
 details.plain>summary{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+/* Sperrbildschirm & Datenschutz */
+#lockScr{position:fixed;inset:0;z-index:300;background:var(--head);display:flex;overflow:auto;padding:calc(16px + var(--safeT)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#lockScr .lk{margin:auto;width:min(440px,100%);background:var(--bg);color:var(--ink);border-radius:20px;padding:22px}
+#lockScr .lkb{font-weight:800;font-size:18px;margin-bottom:10px}#lockScr .lkb b{background:var(--sun);color:#1E2326;border-radius:6px;padding:1px 7px;margin-right:8px}
+#lockScr h2{margin:6px 0 6px}.lkl{text-align:center;margin:14px 0 0}.lkl a{color:var(--mut)}
+body.locked{overflow:hidden}
+.warn{color:var(--neg);font-weight:600;min-height:1em;margin:4px 0}
+.rc{font:700 clamp(16px,4.6vw,22px)/1.5 ui-monospace,Menlo,monospace;letter-spacing:.03em;background:var(--card);border:2px dashed var(--sun);border-radius:12px;padding:14px;text-align:center;user-select:all;-webkit-user-select:all}.rc span{display:inline-block;white-space:nowrap}
+.secst{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:4px 0 10px}
+.secst b{display:block}.secst .ic{font-size:22px;line-height:1.2;flex:none;width:28px;text-align:center}
+.legal a{text-decoration:none}
+.consent{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink)}
 /* Handy quer: Navigation als Leiste links, Kopf einzeilig, Diagramme an die Höhe angepasst */
 .ocrgrid{display:block}
 @media (orientation:landscape) and (max-height:520px){
@@ -400,10 +412,17 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
             <button class="btn red" id="reset">Eigene Einträge zurücksetzen</button>
           </div>
         </div>
+        <div class="card" style="margin-top:14px" id="secCard">
+          <h2>Datenschutz &amp; Sicherheit</h2>
+          <div id="secBody"></div>
+          <label class="chk" style="color:var(--ink)"><input type="checkbox" id="ocrAllow"> Zahlenerkennung erlaubt: Erkennungs-Software einmalig von jsDelivr laden (überträgt die IP-Adresse; Fotos bleiben auf dem Gerät)</label>
+          <div class="actions"><button class="btn red" id="wipeAll">Alle Daten löschen</button></div>
+          <p class="note">Löscht Einträge, Startdaten, Fotos, Einstellungen und die App-Sperre unwiderruflich von diesem Gerät.</p>
+        </div>
         <div class="card" style="margin-top:14px">
           <h2>Über Stromstand</h2>
-          <p class="note" style="margin-top:0">Version <span id="appVer"></span> · Alle Daten und Fotos bleiben auf diesem Gerät. Für die Zahlenerkennung aus Fotos wird beim ersten Gebrauch die Erkennungs-Software (Tesseract) vom Dienst jsDelivr geladen; die Fotos selbst verlassen das Gerät nie.</p>
-          <div class="actions"><a class="btn ghost" href="hilfe.html" target="_blank" rel="noopener" style="text-decoration:none">Hilfe</a><a class="btn ghost" href="datenschutz.html" target="_blank" rel="noopener" style="text-decoration:none">Datenschutz</a><a class="btn ghost" href="impressum.html" target="_blank" rel="noopener" style="text-decoration:none">Impressum</a></div>
+          <p class="note" style="margin-top:0">Version <span id="appVer"></span> · Kein Konto, keine Werbung, kein Tracking. Alle Daten und Fotos bleiben auf diesem Gerät.</p>
+          <div class="actions legal"><a class="btn ghost" href="hilfe.html" target="_blank" rel="noopener">Hilfe</a><a class="btn ghost" href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a><a class="btn ghost" href="nutzungsbedingungen.html" target="_blank" rel="noopener">Nutzungsbedingungen</a><a class="btn ghost" href="impressum.html" target="_blank" rel="noopener">Impressum</a></div>
         </div>
       </div>
     </div>
@@ -419,6 +438,24 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
   <a href="#einstellungen" data-v="einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Optionen</a>
 </nav>
 
+<div id="lockScr" hidden><div class="lk">
+  <div class="lkb"><b>kWh</b>Stromstand</div>
+  <form id="lkForm" autocomplete="on"><input type="text" name="username" autocomplete="username" value="Stromstand" readonly style="display:none">
+    <h2>🔒 Gesperrt</h2><p class="note" style="margin-top:0">Deine Daten sind verschlüsselt. Mit Passwort entsperren – der iPhone-Schlüsselbund kann es per Face ID einsetzen.</p>
+    <label class="f">Passwort<input type="password" id="lkPw" name="password" autocomplete="current-password" required></label>
+    <p class="warn" id="lkMsg" role="alert"></p>
+    <div class="actions"><button class="btn" id="lkGo">Entsperren</button><button class="btn ghost" type="button" id="lkForgot">Passwort vergessen?</button></div>
+  </form>
+  <form id="rcForm" hidden autocomplete="on"><input type="text" name="username" autocomplete="username" value="Stromstand" readonly style="display:none">
+    <h2>Mit Wiederherstellungscode</h2><p class="note" style="margin-top:0">Den 25-stelligen Code hast du beim Einrichten der Sperre erhalten. Danach legst du ein neues Passwort fest.</p>
+    <label class="f">Wiederherstellungscode<input id="rcCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="5 Blöcke à 5 Zeichen"></label>
+    <label class="f">Neues Passwort (mind. 12 Zeichen)<input type="password" id="rcPw1" autocomplete="new-password"></label>
+    <label class="f">Neues Passwort wiederholen<input type="password" id="rcPw2" autocomplete="new-password"></label>
+    <p class="warn" id="rcMsg" role="alert"></p>
+    <div class="actions"><button class="btn" id="rcGo">Neues Passwort setzen</button><button class="btn ghost" type="button" id="rcBack">Zurück</button></div>
+  </form>
+  <p class="note lkl"><a href="hilfe.html" target="_blank" rel="noopener">Hilfe</a> · <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a> · <a href="impressum.html" target="_blank" rel="noopener">Impressum</a></p>
+</div></div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="camIn" accept="image/*" hidden>
@@ -428,7 +465,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
 const EMPTY_SEED={y:{},y2014:[],water:[]};
 let SEED = EMPTY_SEED;
 let LOCK = '2026-12';                 // ab hier frei erfassbar (wird aus den Daten berechnet)
-const APP_VERSION='1.1.3';
+const APP_VERSION='1.2.0';
 const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const MONL = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const C = {prod:'#F2B705',self:'#F26B21',feed:'#1B9AAA',grid:'#5B5FC7',net:'#9AA3A8',water:'#2E86DE'};
@@ -443,16 +480,16 @@ const lastDay = (y,m) => new Date(y,m,0).getDate();
 
 /* ---------- Zustand ---------- */
 const KEY='stromstand-bojanic-v1';
-function defState(){return {v:1,updated:0,unlock:false,cloud:false,histSeeded:false,setupDone:false,cfg:{pv:true,water:true},start:null,
+function defState(){return {v:1,updated:0,unlock:false,ocrOk:false,legal:null,histSeeded:false,setupDone:false,cfg:{pv:true,water:true},start:null,
   settings:{name:'',street:'',city:'',persons:4,email:'',supplier:'',customer:'',meterP:'',meterE:'',meterG:'',meterW:'',plant:''},
   tariffs:{},entries:{},edits:{},water:{},events:[]};}
 function normalize(o){
-  const st=Object.assign(defState(),o); st.events=Array.isArray(st.events)?st.events:[];
+  const st=Object.assign(defState(),o); delete st.cloud; st.events=Array.isArray(st.events)?st.events:[];
   // ältere Version: Zählerwechsel im Monatseintrag -> Sondereintrag
   for(const [k,en] of Object.entries(st.entries)){ if(en.swap){ for(const [x,sw] of Object.entries(en.swap)) st.events.push({id:'m'+k+x,date:k+'-'+pad(lastDay(+k.slice(0,4),+k.slice(5))),meter:x,kind:'swap',old:sw.old,neu:sw.neu}); delete en.swap; } }
   for(const [y,w] of Object.entries(st.water)){ if(w.swap){ st.events.push({id:'w'+y,date:y+'-12-31',meter:'w',kind:'swap',old:w.swap.old,neu:w.swap.neu}); delete w.swap; } }
   SEED = st.seed&&st.seed.y ? st.seed : EMPTY_SEED;
-  st.cloud=false; st.cfg=Object.assign({pv:true,water:true},st.cfg||{});
+  st.cfg=Object.assign({pv:true,water:true},st.cfg||{});
   if(Object.keys(SEED.y).length) st.setupDone=true;
   LOCK=computeLock(st);
   if(!st.histSeeded){ HIST_EVENTS.forEach(h=>{ if(!st.events.some(e=>e.id===h.id)) st.events.push({...h}); }); st.histSeeded=true; }
@@ -476,52 +513,107 @@ const IDB={db:null,
   req(st,mode,fn){return new Promise((res,rej)=>{const tx=this.db.transaction(st,mode); const q=fn(tx.objectStore(st)); let out; if(q) q.onsuccess=()=>{out=q.result;}; tx.oncomplete=()=>res(out); tx.onerror=()=>rej(tx.error);});},
   get(k){return this.req('kv','readonly',o=>o.get(k));},
   put(k,v){return this.req('kv','readwrite',o=>o.put(v,k));},
-  pget(k){return this.req('photos','readonly',o=>o.get(k));},
-  pput(k,v){return this.req('photos','readwrite',o=>o.put(v,k));},
+  pget(k){return this.req('photos','readonly',o=>o.get(k)).then(x=>openBlob(x));},
+  pput(k,v){return sealBlob(v).then(x=>this.req('photos','readwrite',o=>o.put(x,k)));},
   pdel(k){return this.req('photos','readwrite',o=>o.delete(k));},
   pkeys(){return this.req('photos','readonly',o=>o.getAllKeys());}};
+/* ---------- Datenschutz & Sicherheit: App-Sperre mit Verschlüsselung ----------
+   Wie in Trockenbau: Ein zufälliger Datenschlüssel (AES-256-GCM) verschlüsselt Zustand und Fotos.
+   Er liegt nur verpackt vor – einmal mit einem Schlüssel aus dem Passwort, einmal aus dem Wiederherstellungscode
+   (je PBKDF2-SHA-256 mit 600.000 Runden und eigenem Salt). Passwort und Code werden nie gespeichert. */
+const ITER=600000, TE=new TextEncoder(), TD=new TextDecoder(), PWMIN=12;
+let LMETA=null, DK=null, DKRAW=null;
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+function b64e(u){let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);}
+function b64d(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+async function kdf(secret,salt,iter){const m=await crypto.subtle.importKey('raw',TE.encode(String(secret).normalize('NFC')),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter||ITER,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function encU8(key,u8){const iv=rnd(12),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,u8)),o=new Uint8Array(12+ct.length); o.set(iv); o.set(ct,12); return o;}
+async function decU8(key,u8){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8.slice(0,12)},key,u8.slice(12)));}
+const importDK=raw=>crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);
+const RC_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';           // ohne I, O, 0, 1 – keine Verwechslung
+function newRecovery(){const r=rnd(25); let s=''; for(let i=0;i<25;i++) s+=RC_ABC[r[i]&31]; return s.match(/.{5}/g).join('-');}
+const normRC=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function wrapRaw(secret,salt,iter){return b64e(await encU8(await kdf(secret,salt,iter),DKRAW));}
+async function unwrapRaw(secret,salt,wrapped,iter){return decU8(await kdf(secret,b64d(salt),iter),b64d(wrapped));}
+async function setPwWrap(m,pw){const s=rnd(16); m.sp=b64e(s); m.wp=await wrapRaw(pw,s,m.iter);}
+async function setRcWrap(m,rc){const s=rnd(16); m.sr=b64e(s); m.wr=await wrapRaw(normRC(rc),s,m.iter);}
+const pwCheck=(a,b)=>a.length<PWMIN?`Mindestens ${PWMIN} Zeichen (aktuell ${a.length}).`:a!==b?'Die Passwörter stimmen nicht überein.':'';
+// Zustand und Fotos ver-/entschlüsseln (unverschlüsselte Altdaten werden weiter gelesen)
+async function sealState(o){return DK?{enc:1,d:await encU8(DK,TE.encode(JSON.stringify(o)))}:o;}
+async function openState(o){if(!o||!o.enc) return o; if(!DK) throw new Error('locked'); return JSON.parse(TD.decode(await decU8(DK,o.d)));}
+async function sealBlob(b,key=DK){return key&&b instanceof Blob?{enc:1,t:b.type,d:await encU8(key,new Uint8Array(await b.arrayBuffer()))}:b;}
+async function openBlob(x,key=DK){if(!x||!x.enc) return x; if(!key) return null; return new Blob([await decU8(key,x.d)],{type:x.t||'image/jpeg'});}
+async function recryptPhotos(fromKey,toKey){
+  for(const k of await IDB.pkeys()){ const raw=await IDB.req('photos','readonly',o=>o.get(k)); const b=await openBlob(raw,fromKey); if(!b) continue;
+    const out=await sealBlob(b,toKey); await IDB.req('photos','readwrite',o=>o.put(out,k)); }
+}
+// Einrichten: zuerst Schlüssel-Info, dann Daten (so bleibt bei Abbruch alles lesbar)
+async function enableLock(pw,al){
+  DKRAW=rnd(32); const key=await importDK(DKRAW), rc=newRecovery(), m={v:1,iter:ITER,al:+al||5,since:new Date().toISOString().slice(0,10)};
+  await setPwWrap(m,pw); await setRcWrap(m,rc);
+  await IDB.put('lock',m); LMETA=m; DK=key;
+  await IDB.put('state',await sealState(JSON.parse(JSON.stringify(S)))); await recryptPhotos(null,key);
+  return rc;
+}
+// Aufheben: zuerst Daten entschlüsselt schreiben, dann Schlüssel-Info löschen
+async function disableLock(){
+  const key=DK; await IDB.put('state',JSON.parse(JSON.stringify(S))); await recryptPhotos(key,null);
+  await IDB.req('kv','readwrite',o=>o.delete('lock')); LMETA=null; DK=null; DKRAW=null;
+}
+async function unlockWithPw(pw){DKRAW=await unwrapRaw(pw,LMETA.sp,LMETA.wp,LMETA.iter); DK=await importDK(DKRAW);}
+async function unlockWithRc(rc){DKRAW=await unwrapRaw(normRC(rc),LMETA.sr,LMETA.wr,LMETA.iter); DK=await importDK(DKRAW);}
+// Sperrbildschirm – löst auf, sobald entsperrt
+function lockScreen(){
+  return new Promise(res=>{
+    const L=$('#lockScr'); L.hidden=false; document.body.classList.add('locked');
+    const show=w=>{$('#lkForm').hidden=w!=='pw'; $('#rcForm').hidden=w!=='rc'; setTimeout(()=>($(w==='pw'?'#lkPw':'#rcCode')||{}).focus?.(),50);};
+    const done=()=>{L.hidden=true; document.body.classList.remove('locked'); $('#lkPw').value=''; ['#rcCode','#rcPw1','#rcPw2'].forEach(s=>$(s).value=''); res();};
+    const busy=(btn,on,t)=>{btn.disabled=on; if(t) btn.textContent=t;};
+    show('pw');
+    $('#lkForgot').onclick=()=>show('rc'); $('#rcBack').onclick=()=>show('pw');
+    $('#lkForm').onsubmit=async e=>{e.preventDefault(); const b=$('#lkGo'); busy(b,true,'Entsperre …'); $('#lkMsg').textContent='';
+      try{await unlockWithPw($('#lkPw').value); done();}
+      catch(_){await new Promise(r=>setTimeout(r,600)); $('#lkMsg').textContent='Passwort falsch. Bitte erneut versuchen.'; $('#lkPw').select();}
+      finally{busy(b,false,'Entsperren');}};
+    $('#rcForm').onsubmit=async e=>{e.preventDefault(); const b=$('#rcGo'), m=$('#rcMsg'); const p1=$('#rcPw1').value, p2=$('#rcPw2').value;
+      const err=pwCheck(p1,p2); if(err){m.textContent=err; return;} if(normRC($('#rcCode').value).length!==25){m.textContent='Der Code hat 25 Zeichen (5 Blöcke à 5).'; return;}
+      busy(b,true,'Prüfe Code …'); m.textContent='';
+      try{await unlockWithRc($('#rcCode').value); await setPwWrap(LMETA,p1); await IDB.put('lock',LMETA); done(); toast('Neues Passwort gespeichert');}
+      catch(_){m.textContent='Wiederherstellungscode passt nicht.';}
+      finally{busy(b,false,'Neues Passwort setzen');}};
+  });
+}
+// Automatisch sperren, wenn die App länger im Hintergrund war (Kamera/Teilen-Dialog zählt nicht)
+let hidAt=0, extAt=0;
+document.addEventListener('click',e=>{ if(e.target.closest('[data-cam],label:has(input[type=file]),input[type=file]')) extAt=Date.now(); },true);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){ hidAt=Date.now(); return; }
+  if(!LMETA||!DK||!hidAt) return;
+  const away=Date.now()-hidAt, ext=extAt&&hidAt-extAt<5000; hidAt=0; extAt=0;
+  if(!ext&&away>=(LMETA.al||5)*60000) lockNow();
+});
+function lockNow(){ DK=null; DKRAW=null; location.reload(); }
 let storeOk=false;
 async function loadLocal(){
-  try{await IDB.open(); let o=await IDB.get('state'); storeOk=true;
+  try{await IDB.open(); storeOk=true;
+    LMETA=await IDB.get('lock')||null;
+    if(LMETA) await lockScreen();                       // erst nach dem Entsperren lesen
+    let o=await openState(await IDB.get('state'));
     try{PHOTOS=new Set(await IDB.pkeys());}catch(e){}
-    if(!o){ try{const raw=localStorage.getItem(KEY); if(raw) o=JSON.parse(raw);}catch(e){} if(o) await IDB.put('state',o); }
+    if(!o){ try{const raw=localStorage.getItem(KEY); if(raw) o=JSON.parse(raw);}catch(e){} if(o){ await IDB.put('state',await sealState(o)); localStorage.removeItem(KEY); } }
     if(o&&o.v===1) S=normalize(o);
     try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
   }catch(e){ try{const raw=localStorage.getItem(KEY); if(raw) S=normalize(JSON.parse(raw));}catch(_){} }
-  setSync(storeOk,storeOk?'auf dem Gerät':'nicht gespeichert');
+  setSync(storeOk,storeOk?(LMETA?'verschlüsselt':'auf dem Gerät'):'nicht gespeichert');
 }
-let dbRef=null, writing=false, pending=false, saveTimer=null;
 async function save(){
   S.updated=Date.now();
-  try{ if(!IDB.db) await IDB.open(); await IDB.put('state',JSON.parse(JSON.stringify(S))); storeOk=true; setSync(true,S.cloud&&dbRef?'Gerät + Konto':'auf dem Gerät'); }
+  try{ if(!IDB.db) await IDB.open(); if(LMETA&&!DK) throw new Error('locked');
+    await IDB.put('state',await sealState(JSON.parse(JSON.stringify(S)))); storeOk=true; setSync(true,LMETA?'verschlüsselt':'auf dem Gerät'); }
   catch(e){ storeOk=false; setSync(false,'nicht gespeichert'); toast('Speichern auf dem Gerät fehlgeschlagen – bitte Sicherung exportieren'); }
-  clearTimeout(saveTimer); if(S.cloud) saveTimer=setTimeout(pushRemote,800);
-}
-async function pushRemote(){
-  if(!S.cloud) return; if(!dbRef) await initRemote(); if(!dbRef) return;
-  if(writing){pending=true;return;}
-  writing=true;
-  try{const json=JSON.stringify(S); if(json.length<240000) await dbRef.set({json,updated:S.updated});}catch(e){}
-  writing=false; if(pending){pending=false;pushRemote();}
 }
 function setSync(ok,t){const el=$('#sync'); el.classList.toggle('ok',ok); el.querySelector('span').textContent=t;}
-async function initRemote(){
-  return;
-  try{
-    if(!window.claude||!claude.use) return;
-    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
-    if(!db||!user) return;
-    const id=await user.id(); if(!id) return;
-    dbRef=db.doc('data/users/'+id+'/stromstand');
-    const snap=await dbRef.get();
-    if(snap.exists){
-      const d=snap.data(); let o=null; try{o=JSON.parse(d.json);}catch(e){}
-      if(o&&o.v===1&&(o.updated||0)>(S.updated||0)){S=normalize(o); S.cloud=true; await IDB.put('state',JSON.parse(JSON.stringify(S))).catch(()=>{}); renderAll(); toast('Neuere Daten vom anderen Gerät geladen');}
-      else if((S.updated||0)>(o?.updated||0)) pushRemote();
-    } else pushRemote();
-    setSync(true,'Gerät + Konto');
-  }catch(e){}
-}
 
 /* ---------- Berechnung (Formeln aus der Numbers-Datei) ---------- */
 function minYear(){
@@ -850,7 +942,7 @@ function openCamSheet(x){
    <p class="note" style="margin-top:0">Ziehe mit dem Finger einen Rahmen <b>nur um die Ziffern</b> des Zählwerks. Danach „Zahl erkennen“.</p>
    <div class="ocrgrid"><div class="ocrbox" id="ocrBox"><canvas id="ocrCv"></canvas></div><div>
    <label class="chk" style="color:var(--ink)"><input type="checkbox" id="ocrDec" ${dec?'checked':''}> Letzte Ziffer ist eine Nachkommastelle (rote Ziffer)</label>
-   <div class="prog" id="ocrProg" hidden><i></i></div><p class="note" id="ocrMsg"></p>
+   <div class="prog" id="ocrProg" hidden><i></i></div><div class="note" id="ocrMsg" style="margin:8px 0"></div>
    <div class="chips res" id="ocrRes"></div>
    <label class="f">Erkannter Zählerstand (${unit}) – bitte prüfen<input id="ocrVal" inputmode="decimal"></label></div></div>
    <div class="actions sticky"><button class="btn" id="ocrGo">Zahl erkennen</button><button class="btn dark" id="ocrOk">Übernehmen</button><button class="btn ghost" id="ocrX">Schließen</button><button class="btn red" id="ocrDel">Foto löschen</button></div>`;
@@ -869,7 +961,15 @@ function openCamSheet(x){
   $('#ocrGo').onclick=()=>runOcr(x);
 }
 async function runOcr(x){
-  const msg=$('#ocrMsg'), pb=$('#ocrProg'), bar=pb.querySelector('i'); pb.hidden=false; bar.style.width='5%'; $('#ocrGo').disabled=true;
+  const msg=$('#ocrMsg');
+  if(!S.ocrOk){   // DSGVO: Laden vom CDN überträgt die IP-Adresse -> vorher ausdrücklich fragen
+    msg.innerHTML=`<span class="consent">Für die Zahlenerkennung lädt die App einmalig die Erkennungs-Software <b>Tesseract.js</b> vom Dienst <b>jsDelivr</b>. Dabei wird deine IP-Adresse an jsDelivr übertragen. Das Foto bleibt auf deinem Gerät. Widerruf jederzeit unter Optionen. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></span>
+      <span class="actions" style="margin-top:8px"><button class="btn" type="button" id="ocrYes">Einverstanden – laden</button><button class="btn ghost" type="button" id="ocrNo">Nein, ich tippe ein</button></span>`;
+    $('#ocrYes').onclick=()=>{S.ocrOk=new Date().toISOString().slice(0,10); save(); renderSec(); runOcr(x);};
+    $('#ocrNo').onclick=()=>{msg.textContent='Kein Problem – bitte die Zahl unten eintippen. Tipp: Foto in der Übersicht antippen und die Ziffern mit iPhone-Live-Text markieren.'; $('#ocrVal').focus();};
+    return;
+  }
+  const pb=$('#ocrProg'), bar=pb.querySelector('i'); pb.hidden=false; bar.style.width='5%'; $('#ocrGo').disabled=true;
   msg.textContent='Texterkennung wird geladen …';
   try{
     const w=await getOcr(m=>{bar.style.width=Math.round(5+m.progress*60)+'%'; if(m.status) msg.textContent=m.status.includes('load')?'Erkennung wird geladen (nur beim ersten Mal) …':'Erkenne Ziffern …';});
@@ -904,6 +1004,83 @@ $('#camIn').addEventListener('change',async e=>{
   }catch(err){ toast('Foto konnte nicht geladen werden'); }
 });
 
+/* ---------- Optionen: Datenschutz & Sicherheit ---------- */
+const AL_OPT=[[1,'nach 1 Minute'],[5,'nach 5 Minuten'],[15,'nach 15 Minuten'],[60,'nach 1 Stunde']];
+function renderSec(){
+  const b=$('#secBody'); if(!b) return;
+  $("#ocrAllow").checked=!!S.ocrOk;
+  if(!LMETA){ b.innerHTML=`<div class="secst"><span class="ic">🔓</span><div><b>App-Sperre aus</b><span class="muted" style="font-size:14px">Jeder, der dein entsperrtes Gerät in der Hand hat, kann die Daten sehen. Mit Sperre werden Daten und Fotos mit AES-256 verschlüsselt.</span></div></div>
+    <div class="actions" style="margin-top:0"><button class="btn" id="secOn">🔒 App-Sperre einrichten</button></div>`; return; }
+  b.innerHTML=`<div class="secst"><span class="ic">🔒</span><div><b>App-Sperre aktiv</b><span class="muted" style="font-size:14px">Daten und Zählerfotos sind verschlüsselt (AES-256-GCM)${LMETA.since?' · seit '+fmtD(LMETA.since):''}.</span></div></div>
+    <label class="f">Automatisch sperren, wenn die App im Hintergrund war<select id="secAl">${AL_OPT.map(([v,t])=>`<option value="${v}" ${+LMETA.al===v?'selected':''}>${t}</option>`).join('')}</select></label>
+    <div class="actions" style="margin-top:0"><button class="btn dark" id="secLock">Jetzt sperren</button><button class="btn ghost" id="secPw">Passwort ändern</button><button class="btn ghost" id="secRc">Neuer Wiederherstellungscode</button><button class="btn ghost" id="secOff">Sperre aufheben</button></div>`;
+}
+const pwFields=(a,b,l1='Neues Passwort (mind. 12 Zeichen)',l2='Passwort wiederholen')=>`<input type="text" name="username" autocomplete="username" value="Stromstand" readonly style="display:none">
+  <label class="f">${l1}<input type="password" id="${a}" autocomplete="new-password"></label><label class="f">${l2}<input type="password" id="${b}" autocomplete="new-password"></label>`;
+function sheet(html){ $('#sheet').innerHTML=html; $('#modal').classList.add('on'); }
+function secSetup(){
+  sheet(`<h2>🔒 App-Sperre einrichten</h2>
+   <p class="note" style="margin-top:0">Alle Daten und Zählerfotos werden auf dem Gerät verschlüsselt. Beim Öffnen fragt die App nach dem Passwort. Tipp: ein Satz aus vier Wörtern mit Zahl – der iPhone-Schlüsselbund kann es speichern und per Face ID einsetzen.</p>
+   <form id="supForm" autocomplete="on">${pwFields('sp1','sp2')}
+   <label class="f">Automatisch sperren<select id="spAl">${AL_OPT.map(([v,t])=>`<option value="${v}" ${v===5?'selected':''}>${t}</option>`).join('')}</select></label>
+   <p class="warn" id="spMsg" role="alert"></p>
+   <div class="actions sticky"><button class="btn" id="spGo">Sperre einrichten</button><button class="btn ghost" type="button" id="spX">Abbrechen</button></div></form>`);
+  $('#spX').onclick=closeModal;
+  $('#supForm').onsubmit=async e=>{e.preventDefault(); const p1=$('#sp1').value, err=pwCheck(p1,$('#sp2').value); if(err){$('#spMsg').textContent=err; return;}
+    const b=$('#spGo'); b.disabled=true; b.textContent='Verschlüssele …';
+    try{const rc=await enableLock(p1,$('#spAl').value); setSync(true,'verschlüsselt'); renderSec(); showRecovery(rc,true);}
+    catch(err){$('#spMsg').textContent='Einrichten fehlgeschlagen. Bitte erneut versuchen.'; b.disabled=false; b.textContent='Sperre einrichten';}};
+}
+function showRecovery(rc,first){
+  sheet(`<h2>Dein Wiederherstellungscode</h2>
+   <p class="note" style="margin-top:0">Damit kommst du an deine Daten, wenn du das Passwort vergisst. <b>Er wird nur jetzt angezeigt.</b> Notiere ihn oder sichere ihn in iCloud Drive bzw. in deinem Passwort-Manager.</p>
+   <div class="rc" id="rcShow">${rc.split('-').map(g=>`<span>${g}</span>`).join('-')}</div>
+   <div class="actions"><button class="btn ghost" id="rcCopy">Code kopieren</button><button class="btn ghost" id="rcFile">Als Datei sichern</button></div>
+   <label class="chk" style="color:var(--ink)"><input type="checkbox" id="rcOk"> Ich habe den Code sicher aufbewahrt.</label>
+   <div class="actions sticky"><button class="btn" id="rcDone" disabled>Fertig</button></div>`);
+  $('#rcCopy').onclick=async()=>{try{await navigator.clipboard.writeText(rc); toast('Code kopiert');}catch(e){toast('Bitte Code markieren und kopieren');}};
+  $('#rcFile').onclick=()=>download('Stromstand_Wiederherstellungscode.txt',`Stromstand – Wiederherstellungscode\n\n${rc}\n\nErstellt am ${fmtD(new Date().toISOString().slice(0,10))}.\nAuf dem Sperrbildschirm „Passwort vergessen?“ antippen und diesen Code eingeben.\nGut aufbewahren – nicht zusammen mit dem Passwort.\n`);
+  $('#rcOk').onchange=e=>{$('#rcDone').disabled=!e.target.checked;};
+  $('#rcDone').onclick=()=>{closeModal(); toast(first?'App-Sperre eingerichtet – Daten verschlüsselt':'Neuer Code gilt, der alte ist ungültig');};
+}
+// Aktuelles Passwort abfragen (für Ändern, neuen Code, Aufheben)
+function askPw(title,note,cb){
+  sheet(`<h2>${esc(title)}</h2><p class="note" style="margin-top:0">${note}</p><form id="apForm" autocomplete="on"><input type="text" name="username" autocomplete="username" value="Stromstand" readonly style="display:none">
+   <label class="f">Aktuelles Passwort<input type="password" id="apPw" autocomplete="current-password"></label><div id="apExtra"></div><p class="warn" id="apMsg" role="alert"></p>
+   <div class="actions sticky"><button class="btn" id="apGo">Weiter</button><button class="btn ghost" type="button" id="apX">Abbrechen</button></div></form>`);
+  $('#apX').onclick=closeModal; setTimeout(()=>$('#apPw').focus(),50);
+  return {extra:h=>{$('#apExtra').innerHTML=h;}, form:$('#apForm'), run:fn=>{$('#apForm').onsubmit=async e=>{e.preventDefault(); const b=$('#apGo'); b.disabled=true;
+    try{ await unwrapRaw($('#apPw').value,LMETA.sp,LMETA.wp,LMETA.iter); }catch(_){ $('#apMsg').textContent='Passwort falsch.'; b.disabled=false; return; }
+    try{ await fn($('#apPw').value); }catch(err){ $('#apMsg').textContent=err&&err.msg||'Das hat nicht geklappt.'; } b.disabled=false; };}};
+}
+$('#secCard').addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id==='secOn') secSetup();
+  if(id==='secLock') lockNow();
+  if(id==='secPw'){ const d=askPw('Passwort ändern','Die Daten bleiben verschlüsselt, nur das Passwort ändert sich.'); d.extra(pwFields('np1','np2'));
+    d.run(async()=>{const p1=$('#np1').value, err=pwCheck(p1,$('#np2').value); if(err) throw {msg:err}; await setPwWrap(LMETA,p1); await IDB.put('lock',LMETA); closeModal(); toast('Passwort geändert');}); }
+  if(id==='secRc'){ const d=askPw('Neuer Wiederherstellungscode','Der bisherige Code wird damit ungültig.');
+    d.run(async()=>{const rc=newRecovery(); await setRcWrap(LMETA,rc); await IDB.put('lock',LMETA); showRecovery(rc,false);}); }
+  if(id==='secOff'){ const d=askPw('App-Sperre aufheben','Daten und Fotos werden danach wieder unverschlüsselt auf dem Gerät gespeichert.');
+    d.run(async()=>{await disableLock(); setSync(true,'auf dem Gerät'); renderSec(); closeModal(); toast('App-Sperre aufgehoben');}); }
+});
+$('#secCard').addEventListener('change',e=>{
+  if(e.target.id==='secAl'){ LMETA.al=+e.target.value; IDB.put('lock',LMETA); toast('Automatische Sperre '+AL_OPT.find(a=>a[0]===LMETA.al)[1]); }
+  if(e.target.id==="ocrAllow"){ if(e.target.checked){ S.ocrOk=new Date().toISOString().slice(0,10); save(); toast('Zahlenerkennung erlaubt'); }
+    else { S.ocrOk=false; save(); revokeOcr(); toast('Einwilligung widerrufen – Erkennungs-Software entfernt'); } }
+});
+async function revokeOcr(){
+  try{ if(ocrWorker){ await ocrWorker.terminate(); ocrWorker=null; } }catch(e){}
+  try{ if(window.caches) await caches.delete('stromstand-ocr'); }catch(e){}
+  try{ indexedDB.deleteDatabase('keyval-store'); }catch(e){}           // Sprachdaten-Cache von Tesseract
+}
+$('#wipeAll').addEventListener('click',()=>ask('Wirklich ALLE Daten auf diesem Gerät löschen – Einträge, Startdaten, Fotos, Einstellungen und App-Sperre? Das lässt sich nicht rückgängig machen.','Endgültig löschen',async()=>{
+  try{ IDB.db&&IDB.db.close(); }catch(e){} IDB.db=null;
+  await new Promise(r=>{try{const q=indexedDB.deleteDatabase('stromstand'); q.onsuccess=q.onerror=q.onblocked=()=>r();}catch(e){r();}});
+  try{ localStorage.removeItem(KEY); }catch(e){} await revokeOcr();
+  location.hash=''; location.reload();
+}));
+
 /* ---------- Einrichtungs-Assistent ---------- */
 let wz=null;
 function openWizard(step=1){
@@ -912,7 +1089,8 @@ function openWizard(step=1){
   let body='';
   if(step===1) body=`<h2>Willkommen 👋</h2><p>Stromstand rechnet aus deinen Zählerständen Verbrauch, Kosten, Abschläge und Statistiken – alles bleibt auf deinem iPhone.</p>
     <label class="f">Name / Haushalt<input id="wz_name" value="${v('name')}" placeholder="z. B. Familie Muster"></label>
-    <label class="f">Personen im Haushalt<input id="wz_persons" inputmode="numeric" value="${v('persons')}"></label>`;
+    <label class="f">Personen im Haushalt<input id="wz_persons" inputmode="numeric" value="${v('persons')}"></label>
+    <label class="chk" style="color:var(--ink)"><input type="checkbox" id="wz_legal" ${wz.legal?'checked':''}> Ich habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> und die <a href="nutzungsbedingungen.html" target="_blank" rel="noopener">Nutzungsbedingungen</a> gelesen.</label>`;
   if(step===2) body=`<h2>Welche Zähler hast du?</h2>
     <label class="chk" style="color:var(--ink)"><input type="checkbox" checked disabled> Stromzähler Netzbezug (immer)</label>
     <label class="chk" style="color:var(--ink)"><input type="checkbox" id="wz_pv" ${wz.pv?'checked':''}> Photovoltaik: Erzeugungszähler und Einspeisezähler</label>
@@ -932,7 +1110,8 @@ function openWizard(step=1){
     <label class="f">Abschläge gesamt im Jahr (€, optional)<input id="wz_prepaid" inputmode="decimal" value="${v('prepaid')}" placeholder="z. B. 12 × 80 = 960"></label></div>`;
   if(step===5) body=`<h2>Fertig! 🎉</h2><p>Ab jetzt am Monatsende die Zählerstände eintragen – oder mit 📷 fotografieren und ablesen lassen.</p>
     <div class="actions"><button class="btn ghost" id="wz_ics" type="button">📅 Monatliche Erinnerung in den Kalender</button>${wz.water?'<button class="btn ghost" id="wz_icsw" type="button">📅 Wasser-Erinnerung</button>':''}</div>
-    <p class="note">Tipp: Unter Optionen regelmäßig eine Sicherung exportieren (iCloud Drive).</p>`;
+    <p class="note">Tipp: Unter Optionen regelmäßig eine Sicherung exportieren (iCloud Drive). Optional schützt eine App-Sperre deine Daten mit Passwort und Verschlüsselung.</p>
+    <div class="actions"><button class="btn ghost" id="wz_lock" type="button">🔒 App-Sperre einrichten</button></div>`;
   $('#sheet').innerHTML=`<div style="margin-bottom:10px">${dots}</div>${body}
     <div class="actions sticky">${step>1&&step<5?'<button class="btn ghost" id="wzBack" type="button">Zurück</button>':''}<button class="btn" id="wzNext" type="button">${step<4?'Weiter':step===4?'Einrichten':'Los geht’s'}</button>${step===1?'<button class="btn ghost" id="wzX" type="button">Später</button>':''}</div>`;
   $('#modal').classList.add('on');
@@ -941,14 +1120,16 @@ function openWizard(step=1){
   if($('#wzBack')) $('#wzBack').onclick=()=>{take(); openWizard(step-1);};
   if($('#wz_ics')) $('#wz_ics').onclick=()=>calendarReminder('m');
   if($('#wz_icsw')) $('#wz_icsw').onclick=()=>calendarReminder('w');
+  if($('#wz_lock')) $('#wz_lock').onclick=()=>{wz=null; go('einstellungen'); secSetup();};
   $('#wzNext').onclick=()=>{ take();
+    if(step===1&&!wz.legal){toast('Bitte Datenschutzerklärung und Nutzungsbedingungen bestätigen');return;}
     if(step===3){ if(!/^\d{4}-\d\d$/.test(wz.key)){toast('Bitte Monat wählen');return;} if(pnum(wz.g)==null||(wz.pv&&(pnum(wz.p)==null||pnum(wz.e)==null))){toast('Bitte die Zählerstände eintragen');return;} }
     if(step===4){ if(pnum(wz.price)==null){toast('Bitte den Arbeitspreis eintragen');return;} finishWizard(); }
     if(step===5){ closeModal(); wz=null; go('erfassen'); return; }
     openWizard(step+1); };
 }
 function finishWizard(){
-  S.settings.name=wz.name; S.settings.persons=+wz.persons||1;
+  S.settings.name=wz.name; S.settings.persons=+wz.persons||1; S.legal={d:new Date().toISOString().slice(0,10),v:APP_VERSION};
   S.cfg.pv=!!wz.pv; S.cfg.water=!!wz.water;
   S.start={key:wz.key,g:pnum(wz.g),p:wz.pv?pnum(wz.p):null,e:wz.pv?pnum(wz.e):null,w:wz.water?pnum(wz.w):null};
   S.settings.meterG=wz.ng; if(wz.pv){S.settings.meterP=wz.np; S.settings.meterE=wz.ne;} if(wz.water) S.settings.meterW=wz.nw;
@@ -1172,7 +1353,7 @@ function updWater(){
 
 /* Einstellungen */
 function renderSettings(){
-  $('#cfgPv').checked=PV(); $('#cfgW').checked=WATER(); $('#icsBtnW').hidden=!WATER(); $('#appVer').textContent=APP_VERSION;
+  $('#cfgPv').checked=PV(); $('#cfgW').checked=WATER(); $('#icsBtnW').hidden=!WATER(); $('#appVer').textContent=APP_VERSION; renderSec();
   const f=$('#setForm'); for(const [k,v] of Object.entries(S.settings)) if(f.elements[k]) f.elements[k].value=v??'';
   $('#unlock').checked=!!S.unlock; 
   const bytes=new Blob([JSON.stringify(S)]).size;
@@ -1207,7 +1388,7 @@ function ask(text,yes,cb){
 let tt; function toast(t){const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('on'),2600);}
 
 /* ---------- Export: CSV, Sicherung, PDF ---------- */
-const MIME={pdf:'application/pdf',csv:'text/csv',json:'application/json'};
+const MIME={txt:'text/plain',pdf:'application/pdf',csv:'text/csv',json:'application/json'};
 function shareSheet(file,blob){
   $('#sheet').innerHTML=`<h2>${esc(file.name)}</h2><p class="note">Die Datei ist fertig (${nf(blob.size/1024,0)} KB).</p><div class="actions"><button class="btn" id="shGo">Teilen / In „Dateien“ sichern</button><button class="btn ghost" id="shX">Schließen</button></div>`;
   $('#modal').classList.add('on'); $('#shX').onclick=closeModal;
@@ -1426,13 +1607,17 @@ $('#setForm').addEventListener('submit',e=>{e.preventDefault(); const f=e.target
 $('#unlock').addEventListener('change',e=>{S.unlock=e.target.checked; save(); renderSettings(); toast(S.unlock?'Historische Werte freigeschaltet':'Historische Werte geschützt');});
 $('#tarSave').addEventListener('click',()=>{document.querySelectorAll('#tarTable input:not([disabled])').forEach(i=>{const y=i.dataset.ty,f=i.dataset.tf,v=pnum(i.value); const base=SEED.y[y]; S.tariffs[y]=S.tariffs[y]||{};
   const orig=base?(f==='fee'?0:base[f]):undefined; if(v==null||v===orig) delete S.tariffs[y][f]; else S.tariffs[y][f]=v;}); save(); renderSettings(); toast('Tarife gespeichert');});
-async function backupNow(){const ok=await download(`Stromstand_Sicherung_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(S,null,1)); if(ok){S.lastBackup=Date.now(); save(); renderAlerts();}}
+// Bei aktiver App-Sperre werden Sicherungen verschlüsselt (gleicher Schlüssel, öffnen mit Passwort oder Wiederherstellungscode)
+async function backupData(obj){ const json=JSON.stringify(obj); if(!(LMETA&&DK)) return {json,enc:false};
+  return {enc:true,json:JSON.stringify({stromstand:'enc',v:1,iter:LMETA.iter,sp:LMETA.sp,wp:LMETA.wp,sr:LMETA.sr,wr:LMETA.wr,created:new Date().toISOString(),d:b64e(await encU8(DK,TE.encode(json)))})}; }
+const bkName=(t,enc)=>`Stromstand_Sicherung${t}_${new Date().toISOString().slice(0,10)}${enc?'_verschluesselt':''}.json`;
+async function backupNow(){const b=await backupData(S); const ok=await download(bkName('',b.enc),b.json); if(ok){S.lastBackup=Date.now(); save(); renderAlerts();}}
 $('#bkOut').addEventListener('click',backupNow);
 async function blobToData(b){return new Promise(r=>{const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(b);});}
 $('#bkOutP').addEventListener('click',async()=>{
   toast('Sicherung mit Fotos wird erstellt …'); const ph={};
   for(const k of PHOTOS){const b=await IDB.pget(k).catch(()=>null); if(b) ph[k]=await blobToData(b);}
-  const ok=await download(`Stromstand_Sicherung_mit_Fotos_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(Object.assign({},S,{photos:ph})),{sheet:true});
+  const b=await backupData(Object.assign({},S,{photos:ph})); const ok=await download(bkName('_mit_Fotos',b.enc),b.json,{sheet:true});
   if(ok){S.lastBackup=Date.now(); save(); renderAlerts();}
 });
 // Vergleich
@@ -1447,7 +1632,20 @@ $('#cYears').addEventListener('click',e=>{const b=e.target.closest('[data-yr]');
 // Hinweise
 $('#alerts').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return;
   if(b.dataset.due){go('erfassen'); renderEntry(b.dataset.due);} else if(b.dataset.wdue){go('wasser'); $('#wYear').value=b.dataset.wdue; fillWater();} else if(b.dataset.go){go(b.dataset.go);} else if(b.hasAttribute('data-backup')) backupNow();});
-async function importFile(e){const f=e.target.files[0]; if(!f)return; try{const o=JSON.parse(await f.text()); if(o.v!==1||!o.entries) throw 0;
+// Verschlüsselte Sicherung: Passwort oder Wiederherstellungscode der Sicherung abfragen
+function askBackupPw(enc){return new Promise(res=>{
+  sheet(`<h2>Verschlüsselte Sicherung</h2><p class="note" style="margin-top:0">Diese Sicherung wurde mit App-Sperre erstellt. Gib das Passwort ein, das beim Erstellen galt – oder den Wiederherstellungscode.</p>
+   <form id="bpForm"><label class="f">Passwort oder Wiederherstellungscode<input type="password" id="bpPw" autocomplete="current-password"></label><p class="warn" id="bpMsg" role="alert"></p>
+   <div class="actions sticky"><button class="btn" id="bpGo">Öffnen</button><button class="btn ghost" type="button" id="bpX">Abbrechen</button></div></form>`);
+  $('#bpX').onclick=()=>{closeModal(); res(null);};
+  $('#bpForm').onsubmit=async e=>{e.preventDefault(); const v=$('#bpPw').value, b=$('#bpGo'); b.disabled=true; let raw=null;
+    try{raw=await unwrapRaw(v,enc.sp,enc.wp,enc.iter);}catch(_){ try{raw=await unwrapRaw(normRC(v),enc.sr,enc.wr,enc.iter);}catch(__){} }
+    b.disabled=false; if(!raw){$('#bpMsg').textContent='Passwort bzw. Code passt nicht zu dieser Sicherung.'; return;}
+    try{const k=await importDK(raw); res(JSON.parse(TD.decode(await decU8(k,b64d(enc.d)))));}catch(_){ $('#bpMsg').textContent='Sicherung beschädigt.'; }};
+});}
+async function importFile(e){const f=e.target.files[0]; if(!f)return; try{let o=JSON.parse(await f.text());
+  if(o&&o.stromstand==='enc'){ o=await askBackupPw(o); if(!o){e.target.value=''; return;} }
+  if(o.v!==1||!o.entries) throw 0;
   if(o.photos){ for(const [k,d] of Object.entries(o.photos)){ try{const b=await (await fetch(d)).blob(); await IDB.pput(k,b); PHOTOS.add(k);}catch(_){} } delete o.photos; }
   if(!o.seed&&S.seed) o.seed=S.seed; o.events=Array.isArray(o.events)?o.events:[];
   S.events.filter(e=>e.hist).forEach(h=>{if(!o.events.some(e=>e.id===h.id)) o.events.push(h);});

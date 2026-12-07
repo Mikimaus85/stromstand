@@ -7,4 +7,4 @@ Offline-Web-App (PWA) zum Erfassen von Strom-, PV-, Einspeise- und Wasserzähler
 - Dieses Repository enthält **keine persönlichen Daten**.
 - Installation: Seite in Safari öffnen → Teilen → „Zum Home-Bildschirm“.
 
-Version 1.1.3
+Version 1.2.0
