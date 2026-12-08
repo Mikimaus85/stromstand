@@ -21,7 +21,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#F5F5F2,#121517);--card:light-dark(#FFFFFF,#1B2023);--ink:light-dark(#16191B,#ECEEEF);--mut:light-dark(#62696E,#9AA3A8);
 --line:light-dark(#E3E4E0,#2A3135);--head:#1E2326;--sun:#FFC21A;--prod:#F2B705;--self:#F26B21;--feed:#1B9AAA;--grid:#5B5FC7;--neg:#D3343A;--pos:#1F9D55;
---safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px)}
+--safeT:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--safeB:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -100,7 +100,7 @@ tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
 .swap.on{display:grid}
 .swap label{font-size:13px;color:#C3CACD}
 .swap input{width:100%;margin-top:4px;background:#0E1112;border:1px solid #384046;border-radius:10px;color:#fff;padding:10px;font:600 18px -apple-system,system-ui,sans-serif;min-height:44px}
-.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:#C3CACD}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:#C3CACD}.chk input{flex:none;width:20px;height:20px;margin:0}
 .chk input{width:22px;height:22px;accent-color:var(--sun)}
 label.f{display:block;font-size:14px;color:var(--mut);margin-bottom:12px}
 label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;font:16px system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
@@ -154,8 +154,12 @@ details.fold>summary::after{content:"";width:10px;height:10px;border-right:2.5px
 details.fold[open]>summary::after{transform:rotate(-135deg)}
 details.fold[open]>summary{margin-bottom:12px}
 details.plain>summary{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+/* App-Store-Version */
+.native .webonly{display:none!important}.apponly{display:none}.native .apponly{display:block}
+.docwrap{height:min(76vh,900px)}.docwrap iframe{width:100%;height:100%;border:0;border-radius:12px;background:var(--bg)}
+#lkBio{margin-bottom:6px}
 /* Sperrbildschirm & Datenschutz */
-#lockScr{position:fixed;inset:0;z-index:300;background:var(--head);display:flex;overflow:auto;padding:calc(16px + var(--safeT)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#lockScr{position:fixed;inset:0;z-index:300;background:var(--head);display:flex;overflow:auto;padding:calc(16px + var(--safeT)) 16px calc(16px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
 #lockScr .lk{margin:auto;width:min(440px,100%);background:var(--bg);color:var(--ink);border-radius:20px;padding:22px}
 #lockScr .lkb{font-weight:800;font-size:18px;margin-bottom:10px}#lockScr .lkb b{background:var(--sun);color:#1E2326;border-radius:6px;padding:1px 7px;margin-right:8px}
 #lockScr h2{margin:6px 0 6px}.lkl{text-align:center;margin:14px 0 0}.lkl a{color:var(--mut)}
@@ -169,8 +173,8 @@ body.locked{overflow:hidden}
 /* Handy quer: Navigation als Leiste links, Kopf einzeilig, Diagramme an die Höhe angepasst */
 .ocrgrid{display:block}
 @media (orientation:landscape) and (max-height:520px){
-  :root{--rail:calc(68px + env(safe-area-inset-left,0px))}
-  body{padding:0 env(safe-area-inset-right,0px) 0 var(--rail)!important}
+  :root{--rail:calc(68px + var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
+  body{padding:0 var(--safe-area-inset-right,env(safe-area-inset-right,0px)) 0 var(--rail)!important}
   header{position:sticky;top:0;display:flex;align-items:center;gap:14px;padding:calc(6px + var(--safeT)) max(3vw,12px) 6px}
   header .top{margin:0;flex:none;max-width:none;gap:10px}
   header .brand{font-size:17px}
@@ -178,7 +182,7 @@ body.locked{overflow:hidden}
   .years{flex:1;margin:0;padding:4px 12px;max-width:none}
   .years button{min-height:38px;padding:6px 12px}
   nav.tabs{display:none!important}
-  .bar{display:flex!important;flex-direction:column;justify-content:center;gap:2px;top:0;bottom:0;left:0;right:auto;width:var(--rail);padding:6px 0 6px env(safe-area-inset-left,0px);border-top:0;border-right:1px solid #2D3438}
+  .bar{display:flex!important;flex-direction:column;justify-content:center;gap:2px;top:0;bottom:0;left:0;right:auto;width:var(--rail);padding:6px 0 6px var(--safe-area-inset-left,env(safe-area-inset-left,0px));border-top:0;border-right:1px solid #2D3438}
   .bar a{min-height:46px;font-size:10px;gap:2px}
   .bar a .dot{left:calc(50% + 6px)}
   .bar svg{width:22px;height:22px}
@@ -388,7 +392,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
       <div>
         <div class="card">
           <h2>Tarife &amp; Vorauszahlung je Jahr</h2>
-          <p class="note" style="margin-top:0">Wie im Numbers-Blatt: Verbrauch × Strompreis, Einspeisung × Vergütung. Grundpreis optional (in der Tabelle bisher 0).</p>
+          <p class="note" style="margin-top:0">Verbrauch × Arbeitspreis + Grundpreis, Einspeisung × Vergütung. Grundpreis und Abschläge sind optional.</p>
           <div class="scroll"><table id="tarTable"></table></div>
           <div class="actions"><button class="btn" id="tarSave">Tarife speichern</button></div>
         </div>
@@ -397,14 +401,14 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
           <label class="chk" style="color:var(--ink)"><input type="checkbox" id="cfgPv"> Photovoltaik vorhanden (Erzeugungs- und Einspeisezähler)</label>
           <label class="chk" style="color:var(--ink)"><input type="checkbox" id="cfgW"> Wasserzähler erfassen</label>
           <div class="actions"><button class="btn ghost" id="icsBtn">📅 Monatliche Ablese-Erinnerung</button><button class="btn ghost" id="icsBtnW">📅 Wasser-Erinnerung (31.12.)</button><button class="btn ghost" id="wzAgain">Einrichtungs-Assistent</button></div>
-          <p class="note">Die Erinnerung wird als wiederkehrender Termin (letzter Tag jedes Monats, 19 Uhr, mit Hinweis) in deinen iPhone-Kalender eingetragen.</p>
+          <p class="note webonly">Die Erinnerung wird als wiederkehrender Termin (letzter Tag jedes Monats, 19 Uhr, mit Hinweis) in deinen Kalender eingetragen.</p><p class="note apponly">Du bekommst am letzten Tag jedes Monats um 19 Uhr eine Mitteilung, beim Wasser am 31.12. Die Mitteilungen plant dein Gerät selbst.</p>
         </div>
         <div class="card" style="margin-top:14px">
           <h2>Daten &amp; Sicherung</h2>
-          <label class="chk" style="color:var(--ink)"><input type="checkbox" id="unlock"> Importierte historische Werte bearbeiten erlauben</label>
+          <label class="chk" style="color:var(--ink)" id="unlockRow"><input type="checkbox" id="unlock"><span>Importierte historische Werte bearbeiten erlauben</span></label>
           <p class="note">Alle Daten werden nur auf diesem Gerät gespeichert (IndexedDB – kein 5-MB-Limit). Die App funktioniert auch ohne Internet. <span id="stInfo"></span></p>
 
-          <p class="note">Exportiere regelmäßig eine Sicherung in „Dateien“/iCloud Drive – damit überträgst du die Daten auch aufs iPad. Wird das App-Symbol gelöscht, sind die Daten auf dem Gerät weg.</p>
+          <p class="note">Exportiere regelmäßig eine Sicherung, z. B. in iCloud Drive oder Google Drive – damit überträgst du die Daten auch auf ein zweites Gerät. Wird das App-Symbol gelöscht, sind die Daten auf dem Gerät weg.</p>
           <div class="actions">
             <button class="btn ghost" id="bkOut">Sicherung exportieren (.json)</button>
             <button class="btn ghost" id="bkOutP">Sicherung inkl. Zählerfotos</button>
@@ -415,7 +419,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
         <div class="card" style="margin-top:14px" id="secCard">
           <h2>Datenschutz &amp; Sicherheit</h2>
           <div id="secBody"></div>
-          <label class="chk" style="color:var(--ink)"><input type="checkbox" id="ocrAllow"> Zahlenerkennung erlaubt: Erkennungs-Software einmalig von jsDelivr laden (überträgt die IP-Adresse; Fotos bleiben auf dem Gerät)</label>
+          <label class="chk webonly" style="color:var(--ink)"><input type="checkbox" id="ocrAllow"><span>Zahlenerkennung erlaubt: Erkennungs-Software einmalig von jsDelivr laden (überträgt die IP-Adresse; Fotos bleiben auf dem Gerät)</span></label>
           <div class="actions"><button class="btn red" id="wipeAll">Alle Daten löschen</button></div>
           <p class="note">Löscht Einträge, Startdaten, Fotos, Einstellungen und die App-Sperre unwiderruflich von diesem Gerät.</p>
         </div>
@@ -441,7 +445,8 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
 <div id="lockScr" hidden><div class="lk">
   <div class="lkb"><b>kWh</b>Stromstand</div>
   <form id="lkForm" autocomplete="on"><input type="text" name="username" autocomplete="username" value="Stromstand" readonly style="display:none">
-    <h2>🔒 Gesperrt</h2><p class="note" style="margin-top:0">Deine Daten sind verschlüsselt. Mit Passwort entsperren – der iPhone-Schlüsselbund kann es per Face ID einsetzen.</p>
+    <h2>🔒 Gesperrt</h2><p class="note" style="margin-top:0">Deine Daten sind verschlüsselt. Mit Passwort entsperren – ein gespeichertes Passwort setzt dein Gerät per Face ID bzw. Fingerabdruck ein.</p>
+    <button class="btn" type="button" id="lkBio" hidden>Mit Face ID entsperren</button>
     <label class="f">Passwort<input type="password" id="lkPw" name="password" autocomplete="current-password" required></label>
     <p class="warn" id="lkMsg" role="alert"></p>
     <div class="actions"><button class="btn" id="lkGo">Entsperren</button><button class="btn ghost" type="button" id="lkForgot">Passwort vergessen?</button></div>
@@ -465,7 +470,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
 const EMPTY_SEED={y:{},y2014:[],water:[]};
 let SEED = EMPTY_SEED;
 let LOCK = '2026-12';                 // ab hier frei erfassbar (wird aus den Daten berechnet)
-const APP_VERSION='1.2.0';
+const APP_VERSION='1.3.1';
 const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const MONL = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const C = {prod:'#F2B705',self:'#F26B21',feed:'#1B9AAA',grid:'#5B5FC7',net:'#9AA3A8',water:'#2E86DE'};
@@ -517,6 +522,99 @@ const IDB={db:null,
   pput(k,v){return sealBlob(v).then(x=>this.req('photos','readwrite',o=>o.put(x,k)));},
   pdel(k){return this.req('photos','readwrite',o=>o.delete(k));},
   pkeys(){return this.req('photos','readonly',o=>o.getAllKeys());}};
+/* ---------- App-Store-Version (Capacitor): native Funktionen ----------
+   In der Web-Version (GitHub Pages) ist NATIVE=false – dort bleibt alles wie bisher. */
+const CAP=()=>(window.Capacitor&&window.Capacitor.Plugins)||{};
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const PLATFORM=NATIVE&&window.Capacitor.getPlatform?window.Capacitor.getPlatform():'web';
+const IOS=PLATFORM==='ios'||(!NATIVE&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)));
+const LIVETEXT=IOS?' Tipp: Foto antippen und die Ziffern mit Live-Text markieren.':'';
+const BIO_SERVER='de.bojanic.stromstand';
+function haptic(kind){ try{ const H=CAP().Haptics; if(NATIVE&&H) (kind==='ok'&&H.notification? H.notification({type:'SUCCESS'}) : H.impact({style:'LIGHT'})); }catch(e){} }
+async function blobB64(b){return new Promise((res,rej)=>{const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]||''); fr.onerror=rej; fr.readAsDataURL(b);});}
+// Dateien teilen/sichern über das System (Dateien-App, iCloud Drive, Google Drive …)
+async function nativeShare(file,blob){
+  const C=CAP(); if(!(C.Filesystem&&C.Share)) return null;
+  try{ const r=await C.Filesystem.writeFile({path:file.name,data:await blobB64(blob),directory:'CACHE'});
+    await C.Share.share({title:file.name,files:[r.uri],dialogTitle:'Datei sichern oder teilen'}); return true; }
+  catch(e){ if(/cancel/i.test(String(e&&(e.message||e)))) return false; return null; }
+}
+// Zählerfoto über die Kamera-Schnittstelle des Systems
+async function nativePhoto(source){
+  const Cam=CAP().Camera; if(!Cam) return null; let r=null;
+  if(source==='camera') r = Cam.takePhoto ? await Cam.takePhoto({quality:85}) : await Cam.getPhoto({quality:85,resultType:'uri',source:'CAMERA',saveToGallery:false});
+  else if(Cam.chooseFromGallery){ const x=await Cam.chooseFromGallery({limit:1}); r=x&&(x.results?x.results[0]:x); }
+  else r=await Cam.getPhoto({quality:85,resultType:'uri',source:'PHOTOS'});
+  const src=r&&(r.webPath||(r.uri&&window.Capacitor.convertFileSrc?window.Capacitor.convertFileSrc(r.uri):r.uri)||(r.path&&window.Capacitor.convertFileSrc(r.path)));
+  if(!src) return null; const b=await (await fetch(src)).blob();
+  return new File([b],'zaehler.jpg',{type:b.type||'image/jpeg'});
+}
+function photoChoice(){ return new Promise(res=>{
+  sheet(`<h2>Zählerfoto</h2><p class="note" style="margin-top:0">Fotografiere das Zählwerk gerade von vorn, ohne Spiegelung.</p>
+    <div class="actions"><button class="btn" id="phCam">📷 Foto aufnehmen</button><button class="btn ghost" id="phLib">Aus Fotos wählen</button><button class="btn ghost" id="phX">Abbrechen</button></div>`);
+  $('#phCam').onclick=()=>{closeModal(); res('camera');}; $('#phLib').onclick=()=>{closeModal(); res('photos');}; $('#phX').onclick=()=>{closeModal(); res(null);};
+});}
+// Erinnerungen als Mitteilung: letzter Tag jedes Monats 19 Uhr (24 Monate im Voraus), Wasser am 31.12.
+const NOTE_M=1000, NOTE_W=3000;
+function reminderDates(kind,now=new Date()){
+  const out=[];
+  if(kind==='m'){ for(let i=0;out.length<24&&i<30;i++){ const y=now.getFullYear()+Math.floor((now.getMonth()+i)/12), m=(now.getMonth()+i)%12; const d=new Date(y,m+1,0,19,0,0); if(d>now) out.push(d);} }
+  else { for(let i=0;out.length<3&&i<5;i++){ const d=new Date(now.getFullYear()+i,11,31,10,0,0); if(d>now) out.push(d);} }
+  return out;
+}
+async function scheduleReminders(){
+  const LN=CAP().LocalNotifications; if(!NATIVE||!LN) return 0;
+  try{
+    const pend=await LN.getPending(); const old=(pend&&pend.notifications||[]).filter(n=>n.id>=NOTE_M&&n.id<NOTE_W+100).map(n=>({id:n.id}));
+    if(old.length) await LN.cancel({notifications:old});
+    const R=S.remind||{}; const list=[];
+    if(R.m) reminderDates('m').forEach((d,i)=>list.push({id:NOTE_M+i,title:'Stromstand',body:`Ablesung fällig: Zählerstände zum ${pad(d.getDate())}.${pad(d.getMonth()+1)}. eintragen`,schedule:{at:d,allowWhileIdle:true},extra:{go:'erfassen'}}));
+    if(R.w&&WATER()) reminderDates('w').forEach((d,i)=>list.push({id:NOTE_W+i,title:'Stromstand',body:'Heute den Wasserzähler ablesen (Stand 31.12.)',schedule:{at:d,allowWhileIdle:true},extra:{go:'wasser'}}));
+    if(list.length) await LN.schedule({notifications:list});
+    return list.length;
+  }catch(e){ return 0; }
+}
+async function toggleReminder(kind){
+  const LN=CAP().LocalNotifications; if(!LN){ toast('Mitteilungen sind in dieser Version nicht verfügbar'); return; }
+  S.remind=Object.assign({m:false,w:false},S.remind||{});
+  if(!S.remind[kind]){
+    let p=null; try{ p=await LN.requestPermissions(); }catch(e){}
+    if(p&&p.display&&p.display!=='granted'){ toast('Bitte Mitteilungen für Stromstand in den Einstellungen erlauben'); return; }
+    S.remind[kind]=true;
+  } else S.remind[kind]=false;
+  save(); const n=await scheduleReminders(); renderReminderButtons(); haptic();
+  toast(S.remind[kind]?(kind==='m'?'Monatliche Erinnerung eingeschaltet (letzter Tag, 19 Uhr)':'Wasser-Erinnerung zum 31.12. eingeschaltet'):'Erinnerung ausgeschaltet');
+}
+function renderReminderButtons(){
+  if(!NATIVE) return; const R=S.remind||{};
+  const set=(id,on,t)=>{const b=$(id); if(b){b.textContent=(on?'🔔 ':'🔕 ')+t+(on?' – an':' – aus'); b.classList.toggle('dark',!!on); b.classList.toggle('ghost',!on);}};
+  set('#icsBtn',R.m,'Monatliche Erinnerung'); set('#icsBtnW',R.w,'Wasser-Erinnerung (31.12.)');
+  set('#wz_ics',R.m,'Monatliche Erinnerung'); set('#wz_icsw',R.w,'Wasser-Erinnerung');
+}
+// Face ID / Fingerabdruck: Passwort sicher im Schlüsselbund (iOS) bzw. Keystore (Android)
+const BIO=()=>NATIVE?CAP().NativeBiometric:null;
+async function bioAvailable(){ try{ const B=BIO(); if(!B) return null; const r=await B.isAvailable({useFallback:false}); return r&&r.isAvailable?(r.biometryType===2?'Face ID':r.biometryType===1?'Touch ID':'Fingerabdruck'):null; }catch(e){ return null; } }
+async function bioStore(pw){ const B=BIO(); if(!B) return false; try{ await B.setCredentials({username:'stromstand',password:pw,server:BIO_SERVER}); return true; }catch(e){ return false; } }
+async function bioForget(){ const B=BIO(); if(!B) return; try{ await B.deleteCredentials({server:BIO_SERVER}); }catch(e){} }
+async function bioUnlock(){
+  const B=BIO(); if(!B||!LMETA||!LMETA.bio) return false;
+  try{ await B.verifyIdentity({reason:'Stromstand entsperren',title:'Stromstand entsperren',negativeButtonText:'Passwort eingeben'});
+    const c=await B.getCredentials({server:BIO_SERVER}); if(!c||!c.password) return false; await unlockWithPw(c.password); return true; }
+  catch(e){ return false; }
+}
+// Rechtsseiten in der App im Dialog anzeigen (kein externer Browser)
+function openDoc(href){
+  if(NATIVE&&/^datenschutz\.html/.test(href)) href='datenschutz-app.html';
+  $('#sheet').classList.add('wide');
+  sheet(`<div class="docwrap"><iframe src="${esc(href)}" title="Dokument"></iframe></div><div class="actions sticky"><button class="btn" id="docX">Schließen</button></div>`);
+  $('#docX').onclick=closeModal;
+}
+if(NATIVE){
+  document.documentElement.classList.add('native','plat-'+PLATFORM);
+  document.addEventListener('click',e=>{ const a=e.target.closest('a[href$=".html"]'); if(!a) return; e.preventDefault(); openDoc(a.getAttribute('href')); },true);
+  try{ const LN=CAP().LocalNotifications; LN&&LN.addListener&&LN.addListener('localNotificationActionPerformed',ev=>{ const g=ev&&ev.notification&&ev.notification.extra&&ev.notification.extra.go; if(g) location.hash=g; }); }catch(e){}
+}
+
 /* ---------- Datenschutz & Sicherheit: App-Sperre mit Verschlüsselung ----------
    Wie in Trockenbau: Ein zufälliger Datenschlüssel (AES-256-GCM) verschlüsselt Zustand und Fotos.
    Er liegt nur verpackt vor – einmal mit einem Schlüssel aus dem Passwort, einmal aus dem Wiederherstellungscode
@@ -559,7 +657,7 @@ async function enableLock(pw,al){
 // Aufheben: zuerst Daten entschlüsselt schreiben, dann Schlüssel-Info löschen
 async function disableLock(){
   const key=DK; await IDB.put('state',JSON.parse(JSON.stringify(S))); await recryptPhotos(key,null);
-  await IDB.req('kv','readwrite',o=>o.delete('lock')); LMETA=null; DK=null; DKRAW=null;
+  await IDB.req('kv','readwrite',o=>o.delete('lock')); LMETA=null; DK=null; DKRAW=null; if(NATIVE) await bioForget();
 }
 async function unlockWithPw(pw){DKRAW=await unwrapRaw(pw,LMETA.sp,LMETA.wp,LMETA.iter); DK=await importDK(DKRAW);}
 async function unlockWithRc(rc){DKRAW=await unwrapRaw(normRC(rc),LMETA.sr,LMETA.wr,LMETA.iter); DK=await importDK(DKRAW);}
@@ -571,6 +669,8 @@ function lockScreen(){
     const done=()=>{L.hidden=true; document.body.classList.remove('locked'); $('#lkPw').value=''; ['#rcCode','#rcPw1','#rcPw2'].forEach(s=>$(s).value=''); res();};
     const busy=(btn,on,t)=>{btn.disabled=on; if(t) btn.textContent=t;};
     show('pw');
+    if(NATIVE&&LMETA.bio) bioAvailable().then(n=>{ if(!n) return; const b=$('#lkBio'); b.hidden=false; b.textContent='Mit '+n+' entsperren';
+      b.onclick=async()=>{ b.disabled=true; const ok=await bioUnlock(); b.disabled=false; if(ok) done(); }; b.onclick(); });
     $('#lkForgot').onclick=()=>show('rc'); $('#rcBack').onclick=()=>show('pw');
     $('#lkForm').onsubmit=async e=>{e.preventDefault(); const b=$('#lkGo'); busy(b,true,'Entsperre …'); $('#lkMsg').textContent='';
       try{await unlockWithPw($('#lkPw').value); done();}
@@ -579,7 +679,7 @@ function lockScreen(){
     $('#rcForm').onsubmit=async e=>{e.preventDefault(); const b=$('#rcGo'), m=$('#rcMsg'); const p1=$('#rcPw1').value, p2=$('#rcPw2').value;
       const err=pwCheck(p1,p2); if(err){m.textContent=err; return;} if(normRC($('#rcCode').value).length!==25){m.textContent='Der Code hat 25 Zeichen (5 Blöcke à 5).'; return;}
       busy(b,true,'Prüfe Code …'); m.textContent='';
-      try{await unlockWithRc($('#rcCode').value); await setPwWrap(LMETA,p1); await IDB.put('lock',LMETA); done(); toast('Neues Passwort gespeichert');}
+      try{await unlockWithRc($('#rcCode').value); await setPwWrap(LMETA,p1); await IDB.put('lock',LMETA); if(LMETA.bio) await bioStore(p1); done(); toast('Neues Passwort gespeichert');}
       catch(_){m.textContent='Wiederherstellungscode passt nicht.';}
       finally{busy(b,false,'Neues Passwort setzen');}};
   });
@@ -898,10 +998,15 @@ const OCR_SRC='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.mi
 let camTarget=null, ocrWorker=null, camImg=null, camRect=null, camKeyNow=null;
 const camKey=x=>x==='w'?('W'+$('#wYear').value):(eKey+'_'+x);
 function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement('script'); sc.src=src; sc.onload=res; sc.onerror=()=>rej(new Error('offline')); document.head.appendChild(sc);});}
+const OCR_LOCAL='ocr/';   // App-Store-Version: Texterkennung liegt in der App (kein Netz, keine Einwilligung nötig)
 async function getOcr(onProg){
   if(ocrWorker) return ocrWorker;
-  if(!window.Tesseract) await loadScript(OCR_SRC);
-  ocrWorker=await Tesseract.createWorker('eng',1,{logger:m=>{ if(onProg&&m&&typeof m.progress==='number') onProg(m); }});
+  const opt={logger:m=>{ if(onProg&&m&&typeof m.progress==='number') onProg(m); }};
+  if(NATIVE){ const base=new URL(OCR_LOCAL,location.href).href.replace(/\/$/,'');
+    if(!window.Tesseract) await loadScript(OCR_LOCAL+'tesseract.min.js');
+    Object.assign(opt,{workerPath:base+'/worker.min.js',corePath:base,langPath:base,cacheMethod:'none',workerBlobURL:false}); }
+  else if(!window.Tesseract) await loadScript(OCR_SRC);
+  ocrWorker=await Tesseract.createWorker('eng',1,opt);
   await ocrWorker.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'7'});
   return ocrWorker;
 }
@@ -962,11 +1067,11 @@ function openCamSheet(x){
 }
 async function runOcr(x){
   const msg=$('#ocrMsg');
-  if(!S.ocrOk){   // DSGVO: Laden vom CDN überträgt die IP-Adresse -> vorher ausdrücklich fragen
+  if(!S.ocrOk&&!NATIVE){   // DSGVO: Laden vom CDN überträgt die IP-Adresse -> vorher ausdrücklich fragen
     msg.innerHTML=`<span class="consent">Für die Zahlenerkennung lädt die App einmalig die Erkennungs-Software <b>Tesseract.js</b> vom Dienst <b>jsDelivr</b>. Dabei wird deine IP-Adresse an jsDelivr übertragen. Das Foto bleibt auf deinem Gerät. Widerruf jederzeit unter Optionen. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></span>
       <span class="actions" style="margin-top:8px"><button class="btn" type="button" id="ocrYes">Einverstanden – laden</button><button class="btn ghost" type="button" id="ocrNo">Nein, ich tippe ein</button></span>`;
     $('#ocrYes').onclick=()=>{S.ocrOk=new Date().toISOString().slice(0,10); save(); renderSec(); runOcr(x);};
-    $('#ocrNo').onclick=()=>{msg.textContent='Kein Problem – bitte die Zahl unten eintippen. Tipp: Foto in der Übersicht antippen und die Ziffern mit iPhone-Live-Text markieren.'; $('#ocrVal').focus();};
+    $('#ocrNo').onclick=()=>{msg.textContent='Kein Problem – bitte die Zahl unten eintippen.'+LIVETEXT; $('#ocrVal').focus();};
     return;
   }
   const pb=$('#ocrProg'), bar=pb.querySelector('i'); pb.hidden=false; bar.style.width='5%'; $('#ocrGo').disabled=true;
@@ -985,24 +1090,27 @@ async function runOcr(x){
     const v=pnum($('#ocrVal').value);
     msg.textContent= prev!=null&&v!=null&&(v<prev||v>prev*1.5+2000) ? `⚠ Erkannt: ${$('#ocrVal').value} – letzter Stand war ${nf(prev,1)}. Bitte genau prüfen.` : 'Erkannt – bitte mit dem Zähler vergleichen. Andere Lesart antippen oder Zahl korrigieren.';
   }catch(e){
-    msg.textContent='Texterkennung nicht verfügbar (braucht beim ersten Mal Internet). Das Foto ist gespeichert – bitte die Zahl eintippen. Tipp: Foto antippen und die Ziffern mit iPhone-Live-Text markieren.';
+    msg.textContent=(NATIVE?'Texterkennung konnte nicht gestartet werden.':'Texterkennung nicht verfügbar (braucht beim ersten Mal Internet).')+' Das Foto ist gespeichert – bitte die Zahl eintippen.'+LIVETEXT;
   }finally{ $('#ocrGo').disabled=false; setTimeout(()=>pb.hidden=true,600); }
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-cam]'); if(b){camTarget=b.dataset.cam; $('#camIn').value=''; $('#camIn').click(); return;}
+  const b=e.target.closest('[data-cam]'); if(b){camTarget=b.dataset.cam;
+    if(NATIVE&&CAP().Camera){ (async()=>{ const src=await photoChoice(); if(!src) return; try{ const f=await nativePhoto(src); if(f) await usePhoto(f); }catch(err){ if(!/cancel/i.test(String(err&&(err.message||err)))) toast('Foto konnte nicht aufgenommen werden'); } })(); return; }
+    $('#camIn').value=''; $('#camIn').click(); return;}
   const r=e.target.closest('#ocrRes button'); if(r){$('#ocrVal').value=r.dataset.v;}
   const v=e.target.closest('img[data-view]'); if(v&&!v.hidden){ const k=v.dataset.view, x=k.split('_')[1]||'w';
-    $('#sheet').innerHTML=`<h2>Zählerfoto</h2><div class="viewer"><img src="${v.src}" alt="Zählerfoto"></div><p class="note">Tipp: Ziffern lange drücken – das iPhone erkennt sie mit Live-Text.</p><div class="actions"><button class="btn" id="vwOcr">Neu ablesen</button><button class="btn ghost" id="vwX">Schließen</button></div>`;
+    $('#sheet').innerHTML=`<h2>Zählerfoto</h2><div class="viewer"><img src="${v.src}" alt="Zählerfoto"></div>${IOS?'<p class="note">Tipp: Ziffern lange drücken – das iPhone erkennt sie mit Live-Text.</p>':''}<div class="actions"><button class="btn" id="vwOcr">Neu ablesen</button><button class="btn ghost" id="vwX">Schließen</button></div>`;
     $('#modal').classList.add('on'); $('#vwX').onclick=closeModal;
     $('#vwOcr').onclick=async()=>{const bl=await IDB.pget(k); const im=new Image(); im.src=URL.createObjectURL(bl); await im.decode(); const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); camImg=c; camKeyNow=k; openCamSheet(x);};
   }
 });
-$('#camIn').addEventListener('change',async e=>{
-  const f=e.target.files[0]; if(!f||!camTarget) return;
+async function usePhoto(f){
+  if(!f||!camTarget) return;
   try{ const {canvas,blob}=await shrink(f); camImg=canvas; camKeyNow=camKey(camTarget);
     await IDB.pput(camKeyNow,blob); PHOTOS.add(camKeyNow); loadThumbs('#meters'); loadThumbs('#v-wasser'); openCamSheet(camTarget);
   }catch(err){ toast('Foto konnte nicht geladen werden'); }
-});
+}
+$('#camIn').addEventListener('change',e=>usePhoto(e.target.files[0]));
 
 /* ---------- Optionen: Datenschutz & Sicherheit ---------- */
 const AL_OPT=[[1,'nach 1 Minute'],[5,'nach 5 Minuten'],[15,'nach 15 Minuten'],[60,'nach 1 Stunde']];
@@ -1013,14 +1121,15 @@ function renderSec(){
     <div class="actions" style="margin-top:0"><button class="btn" id="secOn">🔒 App-Sperre einrichten</button></div>`; return; }
   b.innerHTML=`<div class="secst"><span class="ic">🔒</span><div><b>App-Sperre aktiv</b><span class="muted" style="font-size:14px">Daten und Zählerfotos sind verschlüsselt (AES-256-GCM)${LMETA.since?' · seit '+fmtD(LMETA.since):''}.</span></div></div>
     <label class="f">Automatisch sperren, wenn die App im Hintergrund war<select id="secAl">${AL_OPT.map(([v,t])=>`<option value="${v}" ${+LMETA.al===v?'selected':''}>${t}</option>`).join('')}</select></label>
-    <div class="actions" style="margin-top:0"><button class="btn dark" id="secLock">Jetzt sperren</button><button class="btn ghost" id="secPw">Passwort ändern</button><button class="btn ghost" id="secRc">Neuer Wiederherstellungscode</button><button class="btn ghost" id="secOff">Sperre aufheben</button></div>`;
+    <div class="actions" style="margin-top:0"><button class="btn dark" id="secLock">Jetzt sperren</button><button class="btn ghost" id="secPw">Passwort ändern</button><button class="btn ghost" id="secRc">Neuer Wiederherstellungscode</button><button class="btn ghost" id="secOff">Sperre aufheben</button></div><div id="bioRow"></div>`;
+  if(NATIVE) bioAvailable().then(n=>{ const r=$('#bioRow'); if(!n||!r||!LMETA) return; r.innerHTML=`<label class="chk" style="color:var(--ink)"><input type="checkbox" id="secBio" ${LMETA.bio?'checked':''}><span>Mit ${n} entsperren (Passwort wird sicher im ${PLATFORM==='ios'?'Schlüsselbund':'Keystore'} des Geräts abgelegt)</span></label>`; });
 }
 const pwFields=(a,b,l1='Neues Passwort (mind. 12 Zeichen)',l2='Passwort wiederholen')=>`<input type="text" name="username" autocomplete="username" value="Stromstand" readonly style="display:none">
   <label class="f">${l1}<input type="password" id="${a}" autocomplete="new-password"></label><label class="f">${l2}<input type="password" id="${b}" autocomplete="new-password"></label>`;
 function sheet(html){ $('#sheet').innerHTML=html; $('#modal').classList.add('on'); }
 function secSetup(){
   sheet(`<h2>🔒 App-Sperre einrichten</h2>
-   <p class="note" style="margin-top:0">Alle Daten und Zählerfotos werden auf dem Gerät verschlüsselt. Beim Öffnen fragt die App nach dem Passwort. Tipp: ein Satz aus vier Wörtern mit Zahl – der iPhone-Schlüsselbund kann es speichern und per Face ID einsetzen.</p>
+   <p class="note" style="margin-top:0">Alle Daten und Zählerfotos werden auf dem Gerät verschlüsselt. Beim Öffnen fragt die App nach dem Passwort. Tipp: ein Satz aus vier Wörtern mit Zahl. Der Passwort-Manager deines Geräts (iPhone-Schlüsselbund bzw. Google Passwortmanager) kann es speichern und per Face ID oder Fingerabdruck einsetzen.</p>
    <form id="supForm" autocomplete="on">${pwFields('sp1','sp2')}
    <label class="f">Automatisch sperren<select id="spAl">${AL_OPT.map(([v,t])=>`<option value="${v}" ${v===5?'selected':''}>${t}</option>`).join('')}</select></label>
    <p class="warn" id="spMsg" role="alert"></p>
@@ -1033,10 +1142,10 @@ function secSetup(){
 }
 function showRecovery(rc,first){
   sheet(`<h2>Dein Wiederherstellungscode</h2>
-   <p class="note" style="margin-top:0">Damit kommst du an deine Daten, wenn du das Passwort vergisst. <b>Er wird nur jetzt angezeigt.</b> Notiere ihn oder sichere ihn in iCloud Drive bzw. in deinem Passwort-Manager.</p>
+   <p class="note" style="margin-top:0">Damit kommst du an deine Daten, wenn du das Passwort vergisst. <b>Er wird nur jetzt angezeigt.</b> Notiere ihn oder sichere ihn in deinem Passwort-Manager oder Cloud-Speicher.</p>
    <div class="rc" id="rcShow">${rc.split('-').map(g=>`<span>${g}</span>`).join('-')}</div>
    <div class="actions"><button class="btn ghost" id="rcCopy">Code kopieren</button><button class="btn ghost" id="rcFile">Als Datei sichern</button></div>
-   <label class="chk" style="color:var(--ink)"><input type="checkbox" id="rcOk"> Ich habe den Code sicher aufbewahrt.</label>
+   <label class="chk" style="color:var(--ink)"><input type="checkbox" id="rcOk"><span>Ich habe den Code sicher aufbewahrt.</span></label>
    <div class="actions sticky"><button class="btn" id="rcDone" disabled>Fertig</button></div>`);
   $('#rcCopy').onclick=async()=>{try{await navigator.clipboard.writeText(rc); toast('Code kopiert');}catch(e){toast('Bitte Code markieren und kopieren');}};
   $('#rcFile').onclick=()=>download('Stromstand_Wiederherstellungscode.txt',`Stromstand – Wiederherstellungscode\n\n${rc}\n\nErstellt am ${fmtD(new Date().toISOString().slice(0,10))}.\nAuf dem Sperrbildschirm „Passwort vergessen?“ antippen und diesen Code eingeben.\nGut aufbewahren – nicht zusammen mit dem Passwort.\n`);
@@ -1055,16 +1164,19 @@ function askPw(title,note,cb){
 }
 $('#secCard').addEventListener('click',e=>{
   const id=e.target.id;
-  if(id==='secOn') secSetup();
+  if(id==='secOn'){ if(!(window.crypto&&crypto.subtle)){ toast('Verschlüsselung ist auf diesem Gerät nicht verfügbar'); return; } secSetup(); }
   if(id==='secLock') lockNow();
   if(id==='secPw'){ const d=askPw('Passwort ändern','Die Daten bleiben verschlüsselt, nur das Passwort ändert sich.'); d.extra(pwFields('np1','np2'));
-    d.run(async()=>{const p1=$('#np1').value, err=pwCheck(p1,$('#np2').value); if(err) throw {msg:err}; await setPwWrap(LMETA,p1); await IDB.put('lock',LMETA); closeModal(); toast('Passwort geändert');}); }
+    d.run(async()=>{const p1=$('#np1').value, err=pwCheck(p1,$('#np2').value); if(err) throw {msg:err}; await setPwWrap(LMETA,p1); await IDB.put('lock',LMETA); if(LMETA.bio) await bioStore(p1); closeModal(); toast('Passwort geändert');}); }
   if(id==='secRc'){ const d=askPw('Neuer Wiederherstellungscode','Der bisherige Code wird damit ungültig.');
     d.run(async()=>{const rc=newRecovery(); await setRcWrap(LMETA,rc); await IDB.put('lock',LMETA); showRecovery(rc,false);}); }
   if(id==='secOff'){ const d=askPw('App-Sperre aufheben','Daten und Fotos werden danach wieder unverschlüsselt auf dem Gerät gespeichert.');
     d.run(async()=>{await disableLock(); setSync(true,'auf dem Gerät'); renderSec(); closeModal(); toast('App-Sperre aufgehoben');}); }
 });
 $('#secCard').addEventListener('change',e=>{
+  if(e.target.id==='secBio'){ const on=e.target.checked; e.target.checked=!on;
+    if(on){ const d=askPw('Entsperren mit Biometrie','Zur Bestätigung einmal das Passwort eingeben.'); d.run(async pw=>{ if(!await bioStore(pw)) throw {msg:'Konnte nicht sicher gespeichert werden.'}; LMETA.bio=true; await IDB.put('lock',LMETA); closeModal(); renderSec(); toast('Entsperren per Biometrie eingeschaltet'); }); }
+    else { bioForget(); LMETA.bio=false; IDB.put('lock',LMETA); renderSec(); toast('Entsperren per Biometrie ausgeschaltet'); } }
   if(e.target.id==='secAl'){ LMETA.al=+e.target.value; IDB.put('lock',LMETA); toast('Automatische Sperre '+AL_OPT.find(a=>a[0]===LMETA.al)[1]); }
   if(e.target.id==="ocrAllow"){ if(e.target.checked){ S.ocrOk=new Date().toISOString().slice(0,10); save(); toast('Zahlenerkennung erlaubt'); }
     else { S.ocrOk=false; save(); revokeOcr(); toast('Einwilligung widerrufen – Erkennungs-Software entfernt'); } }
@@ -1077,7 +1189,7 @@ async function revokeOcr(){
 $('#wipeAll').addEventListener('click',()=>ask('Wirklich ALLE Daten auf diesem Gerät löschen – Einträge, Startdaten, Fotos, Einstellungen und App-Sperre? Das lässt sich nicht rückgängig machen.','Endgültig löschen',async()=>{
   try{ IDB.db&&IDB.db.close(); }catch(e){} IDB.db=null;
   await new Promise(r=>{try{const q=indexedDB.deleteDatabase('stromstand'); q.onsuccess=q.onerror=q.onblocked=()=>r();}catch(e){r();}});
-  try{ localStorage.removeItem(KEY); }catch(e){} await revokeOcr();
+  try{ localStorage.removeItem(KEY); }catch(e){} await revokeOcr(); if(NATIVE){ await bioForget(); try{ const LN=CAP().LocalNotifications; const p=await LN.getPending(); if(p.notifications.length) await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))}); }catch(e){} }
   location.hash=''; location.reload();
 }));
 
@@ -1087,10 +1199,10 @@ function openWizard(step=1){
   if(!wz) wz={name:S.settings.name||'',persons:S.settings.persons||2,pv:PV(),water:WATER(),key:prevKey(nowKey()),p:'',e:'',g:'',w:'',np:'',ne:'',ng:'',nw:'',price:'',tariff:'',prepaid:'',fee:''};
   const v=k=>esc(wz[k]??''), dots=[1,2,3,4,5].map(i=>`<i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:${i<=step?'var(--sun)':'var(--line)'}"></i>`).join('');
   let body='';
-  if(step===1) body=`<h2>Willkommen 👋</h2><p>Stromstand rechnet aus deinen Zählerständen Verbrauch, Kosten, Abschläge und Statistiken – alles bleibt auf deinem iPhone.</p>
+  if(step===1) body=`<h2>Willkommen 👋</h2><p>Stromstand rechnet aus deinen Zählerständen Verbrauch, Kosten, Abschläge und Statistiken – alles bleibt auf deinem Gerät.</p>
     <label class="f">Name / Haushalt<input id="wz_name" value="${v('name')}" placeholder="z. B. Familie Muster"></label>
     <label class="f">Personen im Haushalt<input id="wz_persons" inputmode="numeric" value="${v('persons')}"></label>
-    <label class="chk" style="color:var(--ink)"><input type="checkbox" id="wz_legal" ${wz.legal?'checked':''}> Ich habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> und die <a href="nutzungsbedingungen.html" target="_blank" rel="noopener">Nutzungsbedingungen</a> gelesen.</label>`;
+    <label class="chk" style="color:var(--ink)"><input type="checkbox" id="wz_legal" ${wz.legal?'checked':''}><span>Ich habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> und die <a href="nutzungsbedingungen.html" target="_blank" rel="noopener">Nutzungsbedingungen</a> gelesen.</span></label>`;
   if(step===2) body=`<h2>Welche Zähler hast du?</h2>
     <label class="chk" style="color:var(--ink)"><input type="checkbox" checked disabled> Stromzähler Netzbezug (immer)</label>
     <label class="chk" style="color:var(--ink)"><input type="checkbox" id="wz_pv" ${wz.pv?'checked':''}> Photovoltaik: Erzeugungszähler und Einspeisezähler</label>
@@ -1110,7 +1222,7 @@ function openWizard(step=1){
     <label class="f">Abschläge gesamt im Jahr (€, optional)<input id="wz_prepaid" inputmode="decimal" value="${v('prepaid')}" placeholder="z. B. 12 × 80 = 960"></label></div>`;
   if(step===5) body=`<h2>Fertig! 🎉</h2><p>Ab jetzt am Monatsende die Zählerstände eintragen – oder mit 📷 fotografieren und ablesen lassen.</p>
     <div class="actions"><button class="btn ghost" id="wz_ics" type="button">📅 Monatliche Erinnerung in den Kalender</button>${wz.water?'<button class="btn ghost" id="wz_icsw" type="button">📅 Wasser-Erinnerung</button>':''}</div>
-    <p class="note">Tipp: Unter Optionen regelmäßig eine Sicherung exportieren (iCloud Drive). Optional schützt eine App-Sperre deine Daten mit Passwort und Verschlüsselung.</p>
+    <p class="note">Tipp: Unter Optionen regelmäßig eine Sicherung exportieren (z. B. iCloud Drive oder Google Drive). Optional schützt eine App-Sperre deine Daten mit Passwort und Verschlüsselung.</p>
     <div class="actions"><button class="btn ghost" id="wz_lock" type="button">🔒 App-Sperre einrichten</button></div>`;
   $('#sheet').innerHTML=`<div style="margin-bottom:10px">${dots}</div>${body}
     <div class="actions sticky">${step>1&&step<5?'<button class="btn ghost" id="wzBack" type="button">Zurück</button>':''}<button class="btn" id="wzNext" type="button">${step<4?'Weiter':step===4?'Einrichten':'Los geht’s'}</button>${step===1?'<button class="btn ghost" id="wzX" type="button">Später</button>':''}</div>`;
@@ -1120,6 +1232,7 @@ function openWizard(step=1){
   if($('#wzBack')) $('#wzBack').onclick=()=>{take(); openWizard(step-1);};
   if($('#wz_ics')) $('#wz_ics').onclick=()=>calendarReminder('m');
   if($('#wz_icsw')) $('#wz_icsw').onclick=()=>calendarReminder('w');
+  renderReminderButtons();
   if($('#wz_lock')) $('#wz_lock').onclick=()=>{wz=null; go('einstellungen'); secSetup();};
   $('#wzNext').onclick=()=>{ take();
     if(step===1&&!wz.legal){toast('Bitte Datenschutzerklärung und Nutzungsbedingungen bestätigen');return;}
@@ -1138,7 +1251,7 @@ function finishWizard(){
   S.setupDone=true; LOCK=computeLock(S); curYear=fy; save(); renderAll();
 }
 /* Kalender-Erinnerung: feste .ics-Dateien neben der App – das iPhone zeigt dann „Zum Kalender hinzufügen“ */
-function calendarReminder(kind){ location.href = kind==='w' ? 'erinnerung-wasser.ics' : 'erinnerung.ics'; }
+function calendarReminder(kind){ if(NATIVE){ toggleReminder(kind); return; } location.href = kind==='w' ? 'erinnerung-wasser.ics' : 'erinnerung.ics'; }
 $('#wzOpen').addEventListener('click',()=>{wz=null; openWizard(1);});
 $('#wzAgain').addEventListener('click',()=>{wz=null; openWizard(1);});
 $('#icsBtn').addEventListener('click',()=>calendarReminder('m'));
@@ -1353,9 +1466,9 @@ function updWater(){
 
 /* Einstellungen */
 function renderSettings(){
-  $('#cfgPv').checked=PV(); $('#cfgW').checked=WATER(); $('#icsBtnW').hidden=!WATER(); $('#appVer').textContent=APP_VERSION; renderSec();
+  $('#cfgPv').checked=PV(); $('#cfgW').checked=WATER(); $('#icsBtnW').hidden=!WATER(); $('#appVer').textContent=APP_VERSION; renderSec(); renderReminderButtons();
   const f=$('#setForm'); for(const [k,v] of Object.entries(S.settings)) if(f.elements[k]) f.elements[k].value=v??'';
-  $('#unlock').checked=!!S.unlock; 
+  $('#unlock').checked=!!S.unlock; $('#unlockRow').hidden=!Object.keys(SEED.y).length; 
   const bytes=new Blob([JSON.stringify(S)]).size;
   (navigator.storage&&navigator.storage.estimate?navigator.storage.estimate():Promise.resolve(null)).then(q=>{
     (navigator.storage&&navigator.storage.persisted?navigator.storage.persisted():Promise.resolve(null)).then(p=>{
@@ -1372,7 +1485,7 @@ function openEdit(key){
   const y=+key.slice(0,4), r=monthRows(y)[+key.slice(5)-1]; if(!r.k) return;
   const v=x=>x==null?'':String(x).replace('.',',');
   const F=[['p','Zähler PV',r.r?.p],['e','Zähler Verkauf',r.r?.e],['g','Zähler Bezug',r.r?.g],['prod','Produziert kWh',r.k.prod],['feed','Verkauft kWh',r.k.feed],['grid','Verbrauch kWh',r.k.grid]];
-  $('#sheet').innerHTML=`<h2>${MONL[+key.slice(5)-1]} ${y} korrigieren</h2><p class="note">Historischer Wert aus der Numbers-Tabelle. Änderungen werden als Korrektur gespeichert.</p>
+  $('#sheet').innerHTML=`<h2>${MONL[+key.slice(5)-1]} ${y} korrigieren</h2><p class="note">Importierter Wert. Änderungen werden als Korrektur gespeichert, der Originalwert bleibt erhalten.</p>
    <div class="form2">${F.map(([k,l,x])=>`<label class="f">${l}<input id="ed-${k}" inputmode="decimal" value="${v(x)}"></label>`).join('')}</div>
    <div class="actions"><button class="btn" id="edSave">Speichern</button>${S.edits[key]?'<button class="btn ghost" id="edReset">Original wiederherstellen</button>':''}<button class="btn ghost" id="edClose">Abbrechen</button></div>`;
   $('#modal').classList.add('on');
@@ -1395,6 +1508,7 @@ function shareSheet(file,blob){
   return new Promise(res=>{$('#shGo').onclick=async()=>{closeModal(); res(await deliver(file,blob,true));};});
 }
 async function deliver(file,blob,gesture){
+  if(NATIVE){ const r=await nativeShare(file,blob); if(r!==null){ if(r) toast('Datei weitergegeben'); return r; } }
   try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:file.name}); toast('Datei weitergegeben'); return true; } }
   catch(e){ if(e&&e.name==='AbortError') return false; if(!gesture&&e&&e.name==='NotAllowedError') return shareSheet(file,blob); }
   const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),8000);
@@ -1404,12 +1518,12 @@ async function download(name,data,opt={}){
   const ext=name.split('.').pop(), type=MIME[ext]||'application/octet-stream';
   const blob=data instanceof Blob?new Blob([data],{type}):new Blob([data],{type:type+';charset=utf-8'});
   const file=new File([blob],name,{type});
-  return opt.sheet? shareSheet(file,blob) : deliver(file,blob,false);
+  return opt.sheet&&!NATIVE? shareSheet(file,blob) : deliver(file,blob,false);
 }
 const cnum=v=>v==null||isNaN(v)?'':String(Math.round(v*100)/100).replace('.',',');
 function csvAll(){
   const L=[['Jahr','Monat','Stichtag','Zähler PV-Erzeugung','Zähler Einspeisung','Zähler Netzbezug','Produziert kWh','Eigenstrom kWh','Verkauft kWh','Verbrauch kWh','Differenz abz. Eigenstrom kWh','Quelle']];
-  years().forEach(y=>monthRows(y).forEach(r=>{if(!r.k)return; const R=r.r||{},K=r.k; L.push([y,MONL[r.m-1],`${lastDay(y,r.m)}.${pad(r.m)}.${y}`,cnum(R.p),cnum(R.e),cnum(R.g),cnum(K.prod),cnum(K.self),cnum(K.feed),cnum(K.grid),cnum(K.net),r.src==='entry'?'App':r.src==='edit'?'korrigiert':'Numbers']);}));
+  years().forEach(y=>monthRows(y).forEach(r=>{if(!r.k)return; const R=r.r||{},K=r.k; L.push([y,MONL[r.m-1],`${lastDay(y,r.m)}.${pad(r.m)}.${y}`,cnum(R.p),cnum(R.e),cnum(R.g),cnum(K.prod),cnum(K.self),cnum(K.feed),cnum(K.grid),cnum(K.net),r.src==='entry'?'App':r.src==='edit'?'korrigiert':'Import']);}));
   return '﻿'+L.map(r=>r.map(c=>/[;"\n]/.test(String(c))?'"'+String(c).replace(/"/g,'""')+'"':c).join(';')).join('\r\n');
 }
 function csvWater(){
@@ -1535,7 +1649,8 @@ function go(v){if((v==='solar'&&!PV())||(v==='wasser'&&!WATER())) v='jahr'; view
   if(location.hash.slice(1)!==view) history.replaceState(null,'','#'+view);
   renderView(); window.scrollTo(0,0);}
 function renderView(){ if(view==='jahr')renderYear(); else if(view==='erfassen')renderEntry(); else if(view==='solar')renderSolar(); else if(view==='wasser')renderWater(); else if(view==='vergleich')renderCompare(); else renderSettings(); renderAlerts(); }
-function renderAll(){ applyCfg(); renderYears(); renderView(); }
+function renderAll(){ applyCfg(); renderYears(); renderView(); labelCharts(); }
+function labelCharts(){ document.querySelectorAll('canvas').forEach(c=>{ if(c.id==='ocrCv'){c.setAttribute('aria-label','Zählerfoto – Rahmen um die Ziffern ziehen');return;} const h=c.closest('.card,.fig,section')?.querySelector('h2,h3'); c.setAttribute('role','img'); c.setAttribute('aria-label',(h?h.textContent.trim():'Grafik')+' – Diagramm; die Werte stehen auch in der Tabelle'); }); }
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 document.querySelectorAll('[data-v]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); go(a.dataset.v);}));
 $('#years').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; curYear=+b.dataset.y; renderYears(); renderYear();});
@@ -1556,7 +1671,7 @@ $('#eSave').addEventListener('click',()=>{
   const en=readForm();
   if(AM().some(M=>en[M.x]==null)){toast(PV()?'Bitte alle drei Zählerstände eintragen':'Bitte den Zählerstand eintragen'); return;}
   const k=entryKwh(eKey,en); const bad=AM().filter(M=>k[M.f]!=null&&k[M.f]<0);
-  const doSave=()=>{S.entries[eKey]=en; save(); const y=+eKey.slice(0,4); curYear=y; toast(`${MONL[+eKey.slice(5)-1]} ${y} gespeichert`); eKey=nextOpenKey(); renderYears(); renderEntry(eKey);};
+  const doSave=()=>{S.entries[eKey]=en; save(); haptic('ok'); const y=+eKey.slice(0,4); curYear=y; toast(`${MONL[+eKey.slice(5)-1]} ${y} gespeichert`); eKey=nextOpenKey(); renderYears(); renderEntry(eKey);};
   if(bad.length) ask(`${bad.map(b=>b.name).join(', ')}: Stand ist kleiner als im Vormonat. Trotzdem speichern? (Bei Zählerwechsel bitte zuerst unten einen Sondereintrag anlegen.)`,'Trotzdem speichern',doSave); else doSave();
 });
 $('#eDel').addEventListener('click',()=>ask(`Eintrag ${MONL[+eKey.slice(5)-1]} ${eKey.slice(0,4)} löschen?`,'Löschen',()=>{delete S.entries[eKey]; ['p','e','g'].forEach(x=>{const k=eKey+'_'+x; if(PHOTOS.has(k)){PHOTOS.delete(k); IDB.pdel(k).catch(()=>{});}}); save(); eKey=null; renderAll(); toast('Eintrag gelöscht');}));
@@ -1565,7 +1680,7 @@ $('#eList').addEventListener('click',e=>{const b=e.target.closest('[data-edit]')
 $('#wYear').addEventListener('change',fillWater);
 $('#wRead').addEventListener('input',updWater);
 $('#wSave').addEventListener('click',()=>{const y=+$('#wYear').value, r=pnum($('#wRead').value); if(r==null){toast('Bitte Zählerstand eintragen');return;}
-  S.water[y]={read:r}; save(); $('#wYear').value=''; renderWater(); toast('Wasserstand 31.12.'+y+' gespeichert');});
+  S.water[y]={read:r}; save(); haptic('ok'); $('#wYear').value=''; renderWater(); toast('Wasserstand 31.12.'+y+' gespeichert');});
 $('#wDel').addEventListener('click',()=>{const y=+$('#wYear').value; ask('Wasserstand '+y+' löschen?','Löschen',()=>{delete S.water[y]; save(); renderWater(); toast('Gelöscht');});});
 $('#wTable').addEventListener('click',e=>{const tr=e.target.closest('tr.click'); if(tr){$('#wYear').value=tr.dataset.wy; fillWater(); window.scrollTo({top:0,behavior:'smooth'});}});
 $('#wSonder').addEventListener('click',e=>{e.preventDefault(); go('erfassen'); fillEvent(null); $('#xMeter').value='w'; ($('#dSonder').open=true,$('#sonder')).scrollIntoView({behavior:'smooth'});});
@@ -1653,15 +1768,15 @@ async function importFile(e){const f=e.target.files[0]; if(!f)return; try{let o=
   if(!o.settings||!o.settings.name) o.settings=Object.assign({},o.settings||{},S.settings);
   S=normalize(o); save(); closeModal(); wz=null; renderAll(); toast('Sicherung geladen');}catch(err){toast('Datei ist keine gültige Sicherung');} e.target.value='';}
 $('#bkIn').addEventListener('change',importFile); $('#seedIn').addEventListener('change',importFile);
-$('#reset').addEventListener('click',()=>ask('Alle eigenen Einträge, Korrekturen und Wasserstände löschen? Die Startdaten (Numbers-Tabelle) bleiben erhalten.','Alles zurücksetzen',()=>{const st=S.settings, sd=S.seed, he=S.events.filter(e=>e.hist); S=normalize(Object.assign(defState(),{settings:st,seed:sd,events:he,histSeeded:true})); save(); renderAll(); toast('Zurückgesetzt');}));
+$('#reset').addEventListener('click',()=>ask('Alle eigenen Einträge, Korrekturen und Wasserstände löschen? Importierte Startdaten bleiben erhalten.','Alles zurücksetzen',()=>{const st=S.settings, sd=S.seed, he=S.events.filter(e=>e.hist); S=normalize(Object.assign(defState(),{settings:st,seed:sd,events:he,histSeeded:true})); save(); renderAll(); toast('Zurückgesetzt');}));
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>charts.forEach((_,c)=>paint(c)));
 new MutationObserver(()=>charts.forEach((_,c)=>paint(c))).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 document.fonts&&document.fonts.ready.then(()=>charts.forEach((_,c)=>paint(c)));
 
 if(innerWidth>=900) $('#dMonths').open=true;
 renderYears(); go(location.hash.slice(1)||'jahr');
-loadLocal().then(()=>{renderAll(); if(!S.setupDone&&!Object.keys(S.entries).length) openWizard(1);});
-if('serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:'){ navigator.serviceWorker.register('sw.js').then(reg=>{
+loadLocal().then(()=>{renderAll(); if(!S.setupDone&&!Object.keys(S.entries).length) openWizard(1); if(NATIVE) scheduleReminders();});
+if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:'){ navigator.serviceWorker.register('sw.js').then(reg=>{
   reg.addEventListener('updatefound',()=>{const w=reg.installing; w&&w.addEventListener('statechange',()=>{ if(w.state==='installed'&&navigator.serviceWorker.controller) toast('Update geladen – beim nächsten Start aktiv'); });});
 }).catch(()=>{}); }
 }

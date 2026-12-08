@@ -1,0 +1,29 @@
+{
+  "appId": "de.bojanic.stromstand",
+  "appName": "Stromstand",
+  "webDir": "www",
+  "backgroundColor": "#1E2326",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1E2326",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "android": {
+    "backgroundColor": "#1E2326",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK",
+      "hidden": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_stromstand",
+      "iconColor": "#FFC21A"
+    }
+  }
+}
