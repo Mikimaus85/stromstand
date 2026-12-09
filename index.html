@@ -416,6 +416,10 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
             <button class="btn red" id="reset">Eigene Einträge zurücksetzen</button>
           </div>
         </div>
+        <div class="card webonly" style="margin-top:14px" id="gdCard">
+          <h2>Abgleich zwischen Geräten (Google Drive)</h2>
+          <div id="gdBody"></div>
+        </div>
         <div class="card" style="margin-top:14px" id="secCard">
           <h2>Datenschutz &amp; Sicherheit</h2>
           <div id="secBody"></div>
@@ -470,7 +474,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
 const EMPTY_SEED={y:{},y2014:[],water:[]};
 let SEED = EMPTY_SEED;
 let LOCK = '2026-12';                 // ab hier frei erfassbar (wird aus den Daten berechnet)
-const APP_VERSION='1.3.1';
+const APP_VERSION='1.4.1';
 const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const MONL = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const C = {prod:'#F2B705',self:'#F26B21',feed:'#1B9AAA',grid:'#5B5FC7',net:'#9AA3A8',water:'#2E86DE'};
@@ -708,9 +712,9 @@ async function loadLocal(){
   setSync(storeOk,storeOk?(LMETA?'verschlüsselt':'auf dem Gerät'):'nicht gespeichert');
 }
 async function save(){
-  S.updated=Date.now();
+  S.updated=Date.now(); let gdc=0; try{ if(GD.snap) gdc=gdTrack(); }catch(e){}
   try{ if(!IDB.db) await IDB.open(); if(LMETA&&!DK) throw new Error('locked');
-    await IDB.put('state',await sealState(JSON.parse(JSON.stringify(S)))); storeOk=true; setSync(true,LMETA?'verschlüsselt':'auf dem Gerät'); }
+    await IDB.put('state',await sealState(JSON.parse(JSON.stringify(S)))); storeOk=true; setSync(true,LMETA?'verschlüsselt':'auf dem Gerät'); if(gdc) gdKick(); }
   catch(e){ storeOk=false; setSync(false,'nicht gespeichert'); toast('Speichern auf dem Gerät fehlgeschlagen – bitte Sicherung exportieren'); }
 }
 function setSync(ok,t){const el=$('#sync'); el.classList.toggle('ok',ok); el.querySelector('span').textContent=t;}
@@ -1059,7 +1063,7 @@ function openCamSheet(x){
   cv.addEventListener('pointermove',e=>{if(!st)return; const p=pt(e); camRect={x:Math.min(st.x,p.x),y:Math.min(st.y,p.y),w:Math.abs(p.x-st.x),h:Math.abs(p.y-st.y)}; camDraw();});
   cv.addEventListener('pointerup',()=>{st=null; if(camRect.w<20||camRect.h<10){camRect={x:Math.round(cv.width*.15),y:Math.round(cv.height*.40),w:Math.round(cv.width*.7),h:Math.round(cv.height*.16)}; camDraw();}});
   $('#ocrX').onclick=closeModal;
-  $('#ocrDel').onclick=async()=>{PHOTOS.delete(camKeyNow); await IDB.pdel(camKeyNow).catch(()=>{}); closeModal(); loadThumbs('#meters'); toast('Foto gelöscht');};
+  $('#ocrDel').onclick=async()=>{PHOTOS.delete(camKeyNow); await IDB.pdel(camKeyNow).catch(()=>{}); save(); closeModal(); loadThumbs('#meters'); toast('Foto gelöscht');};
   $('#ocrOk').onclick=()=>{const v=$('#ocrVal').value.trim(); if(!v){closeModal();return;}
     if(isW){$('#wRead').value=v; updWater();} else {const inp=$('#in-'+x); if(inp){inp.value=v; updatePreview();}}
     S.cfg.dec=Object.assign({},S.cfg.dec||{},{[x]:$('#ocrDec').checked}); save(); closeModal(); toast('Zählerstand übernommen – bitte prüfen und speichern');};
@@ -1107,7 +1111,7 @@ document.addEventListener('click',e=>{
 async function usePhoto(f){
   if(!f||!camTarget) return;
   try{ const {canvas,blob}=await shrink(f); camImg=canvas; camKeyNow=camKey(camTarget);
-    await IDB.pput(camKeyNow,blob); PHOTOS.add(camKeyNow); loadThumbs('#meters'); loadThumbs('#v-wasser'); openCamSheet(camTarget);
+    await IDB.pput(camKeyNow,blob); PHOTOS.add(camKeyNow); S.mt=S.mt||{}; S.mt['photo:'+camKeyNow]=Date.now(); save(); loadThumbs('#meters'); loadThumbs('#v-wasser'); openCamSheet(camTarget);
   }catch(err){ toast('Foto konnte nicht geladen werden'); }
 }
 $('#camIn').addEventListener('change',e=>usePhoto(e.target.files[0]));
@@ -1186,12 +1190,177 @@ async function revokeOcr(){
   try{ if(window.caches) await caches.delete('stromstand-ocr'); }catch(e){}
   try{ indexedDB.deleteDatabase('keyval-store'); }catch(e){}           // Sprachdaten-Cache von Tesseract
 }
-$('#wipeAll').addEventListener('click',()=>ask('Wirklich ALLE Daten auf diesem Gerät löschen – Einträge, Startdaten, Fotos, Einstellungen und App-Sperre? Das lässt sich nicht rückgängig machen.','Endgültig löschen',async()=>{
+$('#wipeAll').addEventListener('click',()=>backupFirst('Danach sind alle Daten auf diesem Gerät gelöscht.',()=>ask('Wirklich ALLE Daten auf diesem Gerät löschen – Einträge, Startdaten, Fotos, Einstellungen und App-Sperre? Das lässt sich nicht rückgängig machen.','Endgültig löschen',async()=>{
   try{ IDB.db&&IDB.db.close(); }catch(e){} IDB.db=null;
   await new Promise(r=>{try{const q=indexedDB.deleteDatabase('stromstand'); q.onsuccess=q.onerror=q.onblocked=()=>r();}catch(e){r();}});
-  try{ localStorage.removeItem(KEY); }catch(e){} await revokeOcr(); if(NATIVE){ await bioForget(); try{ const LN=CAP().LocalNotifications; const p=await LN.getPending(); if(p.notifications.length) await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))}); }catch(e){} }
+  try{ localStorage.removeItem(KEY); ['cid','on','tok','last'].forEach(k=>localStorage.removeItem('ss_gd_'+k)); }catch(e){} await revokeOcr(); if(NATIVE){ await bioForget(); try{ const LN=CAP().LocalNotifications; const p=await LN.getPending(); if(p.notifications.length) await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))}); }catch(e){} }
   location.hash=''; location.reload();
-}));
+})));
+
+/* ---------- Abgleich zwischen Geräten über Google Drive (Web-Version, wie Geldverteiler/Trockenbau) ----------
+   Daten liegen verschlüsselt (AES-256-GCM, Schlüssel aus dem Abgleich-Passwort, PBKDF2 600.000 Runden) im versteckten
+   App-Ordner des eigenen Google Drive (Berechtigung nur „drive.appdata“). Zusammenführen pro Eintrag: neuere Änderung
+   gewinnt (S.mt), Löschungen über Grabsteine (S.del). Fotos liegen als einzelne verschlüsselte Dateien daneben.
+   Eigene Speicher- und Dateinamen (ss…), weil Geldverteiler und Trockenbau auf derselben Domain laufen. */
+const GD={tok:null,exp:0,busy:false,err:'',info:'',last:0,keys:{},salt:null,tm:null,snap:null,again:false,dirty:false};
+const GSC='https://www.googleapis.com/auth/drive.appdata', GAPI='https://www.googleapis.com/drive/v3/files', GUP='https://www.googleapis.com/upload/drive/v3/files';
+const GD_FILE='ss-daten.bin', GD_PH='ssp_', GD_MAPS=['entries','edits','water','tariffs'], GD_ONE=['settings','cfg','start','seed','setupDone','histSeeded'];
+const gls=k=>{try{return localStorage.getItem('ss_gd_'+k)||''}catch(e){return ''}};
+const glsSet=(k,v)=>{try{ if(v==null) localStorage.removeItem('ss_gd_'+k); else localStorage.setItem('ss_gd_'+k,v); }catch(e){}};
+const gdRedir=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+const gdCid=()=>gls('cid');
+const gdOn=()=>!NATIVE&&!!gdCid()&&gls('on')==='1'&&!!(S&&S.gsync&&S.gsync.pw);
+function gdTokLoad(){ try{ const o=JSON.parse(gls('tok')||'null'); if(o&&o.e>Date.now()){GD.tok=o.t;GD.exp=o.e;return true;} }catch(e){} GD.tok=null; return false; }
+function gdTokClear(){ GD.tok=null; GD.exp=0; glsSet('tok',null); }
+// Rückkehr von der Google-Anmeldung (#access_token=…) – vor dem Seitenwechsel auswerten
+(function(){ const h=location.hash||''; if(h.indexOf('access_token=')<0&&h.indexOf('error=')<0) return;
+  const p=new URLSearchParams(h.slice(1)); let st=''; try{st=sessionStorage.getItem('ss_gd_st')||'';}catch(e){}
+  try{ history.replaceState(null,'',location.pathname+location.search+'#einstellungen'); }catch(e){}
+  if(!st||p.get('state')!==st){ GD.err='Anmeldung abgelehnt (Sicherheitsprüfung)'; return; }
+  if(p.get('access_token')&&String(p.get('scope')||GSC).indexOf('drive.appdata')>-1){ glsSet('tok',JSON.stringify({t:p.get('access_token'),e:Date.now()+((+p.get('expires_in')||3600)-120)*1000})); GD.err=''; GD.fresh=true; }
+  else { const e=p.get('error')||''; GD.err=/login_required|interaction_required|consent_required/.test(e)?'need':e==='access_denied'?'Zugriff wurde abgelehnt':'Google-Fehler: '+e; }
+})();
+async function gdAuth(silent){
+  const cid=gdCid(); if(!cid){ toast('Bitte zuerst die Google-Client-ID eintragen'); return false; }
+  const st=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  try{ sessionStorage.setItem('ss_gd_st',st); sessionStorage.setItem('ss_gd_tried','1'); }catch(e){}
+  const q={client_id:cid,redirect_uri:gdRedir(),response_type:'token',scope:GSC,include_granted_scopes:'true',state:st,prompt:silent?'none':'select_account'};
+  try{ if(storeOk&&S&&S.updated) await save(); }catch(e){}
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams(q).toString()); return true;
+}
+// Einmal pro Sitzung vor dem Laden still anmelden, damit der Abgleich automatisch läuft (auch vor der App-Sperre)
+function gdPre(){
+  if(NATIVE||!gdCid()||gls('on')!=='1'||!navigator.onLine||gdTokLoad()||GD.err) return false;
+  let t=''; try{t=sessionStorage.getItem('ss_gd_tried')||'';}catch(e){} if(t) return false;
+  gdAuth(true); return true;
+}
+async function gdSaltKey(salt){ const k=b64e(salt); if(!GD.keys[k]) GD.keys[k]=await kdf(S.gsync.pw,salt,ITER); return GD.keys[k]; }
+async function gdEnc(u8){ if(!GD.salt) GD.salt=rnd(16); const c=await encU8(await gdSaltKey(GD.salt),u8), o=new Uint8Array(20+c.length);
+  o.set(TE.encode('STS1'),0); o.set(GD.salt,4); o.set(c,20); return o; }
+async function gdDec(u8){ if(TD.decode(u8.slice(0,4))!=='STS1') throw {code:'fmt'};
+  try{ return await decU8(await gdSaltKey(u8.slice(4,20)),u8.slice(20)); }catch(e){ throw {code:'pw'}; } }
+async function gdFetch(u,o={}){ o.headers=Object.assign({Authorization:'Bearer '+GD.tok},o.headers||{});
+  const r=await fetch(u,o); if(r.status===401){ gdTokClear(); throw {code:'auth'}; } if(!r.ok) throw {code:'http',status:r.status}; return r; }
+async function gdList(){ let out=[], t=''; do{ const j=await (await gdFetch(GAPI+'?spaces=appDataFolder&pageSize=1000&fields=nextPageToken,files(id,name)'+(t?'&pageToken='+encodeURIComponent(t):''))).json();
+  out=out.concat(j.files||[]); t=j.nextPageToken||''; }while(t); return out.filter(f=>f.name===GD_FILE||f.name.startsWith(GD_PH)); }
+async function gdGet(id){ return new Uint8Array(await (await gdFetch(GAPI+'/'+id+'?alt=media')).arrayBuffer()); }
+async function gdPut(name,u8,id){
+  if(id) return (await gdFetch(GUP+'/'+id+'?uploadType=media&fields=id',{method:'PATCH',headers:{'Content-Type':'application/octet-stream'},body:u8})).json();
+  const b='ss'+Math.random().toString(36).slice(2), body=new Blob(['--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name,parents:['appDataFolder']})+'\r\n--'+b+'\r\nContent-Type: application/octet-stream\r\n\r\n',u8,'\r\n--'+b+'--\r\n']);
+  return (await gdFetch(GUP+'?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body})).json();
+}
+const gdDel=id=>gdFetch(GAPI+'/'+id,{method:'DELETE'}).catch(()=>{});
+// Einträge als Schlüssel → Inhalt (für Änderungserkennung und Zusammenführen)
+function gdRecs(st){ const n={};
+  GD_MAPS.forEach(c=>Object.entries(st[c]||{}).forEach(([k,v])=>{ n[c+':'+k]=JSON.stringify(v); }));
+  (st.events||[]).forEach(e=>{ n['events:'+e.id]=JSON.stringify(e); });
+  GD_ONE.forEach(c=>{ n[c]=JSON.stringify(st[c]===undefined?null:st[c]); });
+  PHOTOS.forEach(k=>{ n['photo:'+k]='1'; });
+  return n; }
+function gdTrack(){ const now=Date.now(), n=gdRecs(S), old=GD.snap; S.mt=S.mt||{}; S.del=S.del||{}; let chg=0;
+  if(old){ for(const k in n) if(old[k]!==n[k]){ if(!k.startsWith('photo:')) S.mt[k]=now; delete S.del[k]; chg++; }
+           for(const k in old) if(!(k in n)){ S.del[k]=now; delete S.mt[k]; chg++; } }
+  GD.snap=n; return chg; }
+function gdMerge(L,R){
+  const del={}; for(const d of [L.del||{},R.del||{}]) for(const k in d) del[k]=Math.max(del[k]||0,d[k]);
+  const Lm=L.mt||{}, Rm=R.mt||{}, mt={};
+  const choose=(k,lv,rv,keep)=>{ const lt=Lm[k]||0, rt=Rm[k]||0; let v,t;
+    if(lv===undefined&&rv===undefined) return undefined;
+    if(lv===undefined){v=rv;t=rt;} else if(rv===undefined){v=lv;t=lt;} else if(lt>rt){v=lv;t=lt;} else {v=rv;t=rt;}
+    if(!keep&&del[k]&&del[k]>=t) return undefined;
+    if(t) mt[k]=t; return v; };
+  const M=Object.assign({},L);                       // Geräteeinstellungen (Sperre, Erinnerungen, Einwilligung …) bleiben lokal
+  GD_MAPS.forEach(c=>{ const a=L[c]||{}, b=R[c]||{}, o={};
+    new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>{ const v=choose(c+':'+k,a[k],b[k]); if(v!==undefined) o[k]=v; }); M[c]=o; });
+  const ea={}, eb={}; (L.events||[]).forEach(e=>{ea[e.id]=e;}); (R.events||[]).forEach(e=>{eb[e.id]=e;});
+  M.events=[]; [...(L.events||[]).map(e=>e.id),...(R.events||[]).map(e=>e.id).filter(id=>!(id in ea))].forEach(id=>{ const v=choose('events:'+id,ea[id],eb[id]); if(v!==undefined) M.events.push(v); });
+  GD_ONE.forEach(c=>{ const v=choose(c,L[c],R[c],true); M[c]=v===undefined?L[c]:v; });
+  for(const src of [Lm,Rm]) for(const k in src) if(k.startsWith('photo:')) mt[k]=Math.max(mt[k]||0,src[k]);
+  const cut=Date.now()-400*864e5; for(const k in del) if(del[k]<cut) delete del[k];
+  M.mt=mt; M.del=del; return M;
+}
+const GD_LOCAL=['gsync','ocrOk','legal','lastBackup','unlock','remind','updated','v'];
+const gdCore=st=>{ const o={}; GD_MAPS.concat(GD_ONE,['events','mt','del']).forEach(k=>{ o[k]=st[k]===undefined?null:st[k]; }); return JSON.stringify(o); };
+const gdUpload=st=>{ const o=JSON.parse(JSON.stringify(st)); GD_LOCAL.forEach(k=>delete o[k]); return o; };
+function gdEditing(){ const a=document.activeElement; return $('#modal').classList.contains('on')||(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); }
+async function gdPhotos(files){
+  const rem={}; files.forEach(f=>{ const m=/^ssp_(.+)_(\d+)\.bin$/.exec(f.name); if(m){ const k=decodeURIComponent(m[1]); (rem[k]=rem[k]||[]).push({id:f.id,t:+m[2]}); } });
+  let up=0, down=0, changed=false;
+  for(const k of new Set([...PHOTOS,...Object.keys(rem)])){
+    const dt=S.del['photo:'+k]||0, lt=PHOTOS.has(k)?(S.mt['photo:'+k]||0):-1, rf=(rem[k]||[]).sort((a,b)=>b.t-a.t);
+    if(lt>=0&&dt&&dt>=lt){ PHOTOS.delete(k); await IDB.pdel(k).catch(()=>{}); changed=true; }
+    for(const f of rf.filter(f=>dt&&f.t<=dt)) await gdDel(f.id);
+    const live=rf.filter(f=>!(dt&&f.t<=dt)), rt=live.length?live[0].t:-1, lnow=PHOTOS.has(k)?(S.mt['photo:'+k]||0):-1;
+    if(lnow>=0&&lnow>rt){ const b=await IDB.pget(k); if(b){ await gdPut(GD_PH+encodeURIComponent(k)+'_'+lnow+'.bin',await gdEnc(new Uint8Array(await b.arrayBuffer()))); up++; for(const f of live) await gdDel(f.id); } }
+    else if(rt>=0&&rt>lnow){ const u=await gdDec(await gdGet(live[0].id)); await IDB.pput(k,new Blob([u],{type:'image/jpeg'})); PHOTOS.add(k); S.mt['photo:'+k]=rt; down++; changed=true; for(const f of live.slice(1)) await gdDel(f.id); }
+  }
+  return {up,down,changed};
+}
+async function gdSync(manual){
+  if(!gdOn()) return;
+  if(!gdTokLoad()){ GD.err=GD.err||'need'; gdStat(); if(manual) gdAuth(false); return; }
+  if(GD.busy){ GD.again=true; return; }
+  if(!navigator.onLine){ GD.info='Offline – Abgleich folgt, sobald Internet da ist'; gdStat(); return; }
+  GD.busy=true; GD.err=''; GD.info='Abgleich läuft …'; gdStat();
+  try{
+    gdTrack();
+    const files=await gdList(), meta=files.find(f=>f.name===GD_FILE)||null;
+    const remote=meta?JSON.parse(TD.decode(await gdDec(await gdGet(meta.id)))):null;
+    const local=JSON.parse(JSON.stringify(S)), M=remote?gdMerge(local,remote):local;
+    let news=false;
+    if(gdCore(M)!==gdCore(local)){ S=normalize(M); news=true; }
+    if(!remote||gdCore(S)!==gdCore(remote)) await gdPut(GD_FILE,await gdEnc(TE.encode(JSON.stringify(gdUpload(S)))),meta&&meta.id);
+    const ph=await gdPhotos(files); if(ph.changed) news=true;
+    GD.snap=gdRecs(S); await save();
+    if(news){ GD.info=ph.down?`Neue Daten und ${ph.down} Foto${ph.down>1?'s':''} vom anderen Gerät übernommen`:'Neue Daten vom anderen Gerät übernommen';
+      if(gdEditing()) GD.dirty=true; else renderAll();
+      if(S.setupDone&&$('#modal').classList.contains('on')&&$('#wzNext')){ closeModal(); renderAll(); } }
+    else GD.info='';
+    GD.last=Date.now(); glsSet('last',String(GD.last));
+  }catch(e){
+    GD.err=e&&e.code==='auth'?'need':e&&e.code==='pw'?'Das Abgleich-Passwort passt nicht zu den Daten in Google Drive.':e&&e.code==='http'?'Google Drive antwortet nicht (Fehler '+e.status+'). Neuer Versuch folgt.':'Abgleich fehlgeschlagen. Neuer Versuch folgt.';
+    if(GD.err!=='need'&&!(e&&e.code==='pw')){ clearTimeout(GD.tm); GD.tm=setTimeout(()=>gdSync(),60000); }
+  }
+  GD.busy=false; gdStat(); if(GD.again){ GD.again=false; gdKick(1500); }
+}
+function gdKick(ms){ if(!gdOn()||!GD.snap) return; clearTimeout(GD.tm); GD.tm=setTimeout(()=>gdSync(),ms==null?15000:ms); }
+function gdStatusText(){ if(!gdOn()) return ''; if(GD.busy) return '🔄 Abgleich mit Google Drive läuft …';
+  if(GD.err==='need') return '🔄 Abgleich pausiert: Google-Anmeldung nötig. Tippen zum Verbinden.'; if(GD.err) return '⚠️ '+GD.err;
+  if(GD.info) return '🔄 '+GD.info; const l=GD.last||+(gls('last')||0);
+  return l?'✅ Abgleich aktuell ('+new Date(l).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+')':'🔄 Abgleich eingerichtet – erster Abgleich folgt.'; }
+function gdStat(){ const e=$('#gdst'); if(e) e.textContent=gdStatusText(); }
+function renderGd(){
+  const b=$('#gdBody'); if(!b) return;
+  if(gdOn()){ b.innerHTML=`<div id="gdst" class="secst" role="button" tabindex="0" style="cursor:pointer">${esc(gdStatusText())}</div>
+    <div class="actions" style="margin-top:0"><button class="btn" id="gdNow">Jetzt abgleichen</button><button class="btn ghost" id="gdRe">Google neu verbinden</button><button class="btn ghost" id="gdOffB">Abgleich ausschalten</button><button class="btn ghost" id="gdWipeB">Ausschalten &amp; Daten in Drive löschen</button></div>
+    <p class="note">Der Abgleich läuft automatisch beim Öffnen und kurz nach jeder Änderung, wenn Internet da ist. Die Daten liegen verschlüsselt im versteckten App-Ordner deines Google Drive; Google kann sie nicht lesen. Am besten einen Monat nicht auf zwei Geräten gleichzeitig eintragen.</p>`; return; }
+  let pre=gdCid(); if(!pre){ try{ pre=localStorage.getItem('gd_cid')||''; }catch(e){} }
+  b.innerHTML=`<p class="note" style="margin-top:0">Damit iPhone und iPad dieselben Zählerstände und Fotos haben. Auf jedem Gerät einmal einrichten – mit derselben Google-Client-ID und demselben Abgleich-Passwort. Die Client-ID aus Geldverteiler oder Trockenbau funktioniert auch hier.</p>
+    <label class="f">Google-Client-ID<input id="gdCidIn" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="123456-abc….apps.googleusercontent.com" value="${esc(pre)}"></label>
+    <label class="f">Abgleich-Passwort (auf allen Geräten gleich, mind. 10 Zeichen)<input id="gdPwIn" type="password" autocomplete="new-password"></label>
+    <div class="actions"><button class="btn" id="gdSetupB">Mit Google Drive verbinden</button></div>
+    <p class="note">In der Google Cloud Console bei der Client-ID als <b>Autorisierte Weiterleitungs-URI</b> eintragen: <b>${esc(gdRedir())}</b> (JavaScript-Ursprung: <b>${esc(location.origin)}</b>).</p>`;
+}
+$('#gdCard').addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id==='gdst'){ if(GD.err==='need'||!gdTokLoad()) gdAuth(false); else gdSync(true); }
+  if(id==='gdNow') gdSync(true);
+  if(id==='gdRe') gdAuth(false);
+  if(id==='gdSetupB'){ const cid=$('#gdCidIn').value.replace(/\s+/g,''), pw=$('#gdPwIn').value;
+    if(!/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(cid)){ toast('Die Client-ID endet auf .apps.googleusercontent.com – bitte prüfen'); return; }
+    if(pw.length<10){ toast('Abgleich-Passwort: mindestens 10 Zeichen, auf allen Geräten gleich'); return; }
+    glsSet('cid',cid); glsSet('on','1'); S.gsync={pw}; GD.keys={}; GD.salt=null; GD.err=''; try{sessionStorage.removeItem('ss_gd_tried');}catch(_){}
+    save().then(()=>gdAuth(false)); }
+  if(id==='gdOffB') ask('Abgleich auf diesem Gerät ausschalten? Die Daten auf dem Gerät bleiben erhalten.','Ausschalten',()=>{ glsSet('on',null); gdTokClear(); S.gsync=null; GD.snap=null; save(); renderGd(); toast('Abgleich ausgeschaltet'); });
+  if(id==='gdWipeB'){ if(!gdTokLoad()){ toast('Bitte zuerst mit Google verbinden'); return; }
+    backupFirst('Die Kopie in Google Drive wird gelöscht. Die Daten auf diesem Gerät bleiben erhalten.',()=>ask('Abgleich ausschalten und die verschlüsselten Stromstand-Daten aus Google Drive löschen? Die Daten auf den Geräten bleiben erhalten, Daten anderer Apps (z. B. Geldverteiler) bleiben unberührt. Schalte den Abgleich auch auf den anderen Geräten aus – sonst laden sie die Daten beim nächsten Abgleich wieder hoch.','Löschen',async()=>{
+      clearTimeout(GD.tm); glsSet('on',null); S.gsync=null; GD.snap=null;
+      try{ for(const f of await gdList()) await gdDel(f.id); toast('Abgleich ausgeschaltet, Daten in Google Drive gelöscht'); }catch(_){ toast('Löschen fehlgeschlagen – bitte später erneut'); }
+      gdTokClear(); await save(); renderGd(); })); }
+});
+addEventListener('online',()=>gdKick(2000));
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState!=='visible'||!gdOn()) return; if(GD.dirty&&!gdEditing()){ GD.dirty=false; renderAll(); } if(GD.last&&Date.now()-GD.last<60000) return; gdKick(1000); });
+document.addEventListener('focusout',()=>setTimeout(()=>{ if(GD.dirty&&!gdEditing()){ GD.dirty=false; renderAll(); } },300));
 
 /* ---------- Einrichtungs-Assistent ---------- */
 let wz=null;
@@ -1202,6 +1371,7 @@ function openWizard(step=1){
   if(step===1) body=`<h2>Willkommen 👋</h2><p>Stromstand rechnet aus deinen Zählerständen Verbrauch, Kosten, Abschläge und Statistiken – alles bleibt auf deinem Gerät.</p>
     <label class="f">Name / Haushalt<input id="wz_name" value="${v('name')}" placeholder="z. B. Familie Muster"></label>
     <label class="f">Personen im Haushalt<input id="wz_persons" inputmode="numeric" value="${v('persons')}"></label>
+    ${NATIVE?'':'<p class="note">Stromstand schon auf einem anderen Gerät? <button class="btn ghost" type="button" id="wz_gd" style="min-height:36px;padding:6px 12px;font-size:14px">Abgleich über Google Drive einrichten</button></p>'}
     <label class="chk" style="color:var(--ink)"><input type="checkbox" id="wz_legal" ${wz.legal?'checked':''}><span>Ich habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> und die <a href="nutzungsbedingungen.html" target="_blank" rel="noopener">Nutzungsbedingungen</a> gelesen.</span></label>`;
   if(step===2) body=`<h2>Welche Zähler hast du?</h2>
     <label class="chk" style="color:var(--ink)"><input type="checkbox" checked disabled> Stromzähler Netzbezug (immer)</label>
@@ -1234,6 +1404,7 @@ function openWizard(step=1){
   if($('#wz_icsw')) $('#wz_icsw').onclick=()=>calendarReminder('w');
   renderReminderButtons();
   if($('#wz_lock')) $('#wz_lock').onclick=()=>{wz=null; go('einstellungen'); secSetup();};
+  if($('#wz_gd')) $('#wz_gd').onclick=()=>{wz=null; closeModal(); go('einstellungen'); setTimeout(()=>{ $('#gdCard').scrollIntoView({block:'start'}); scrollBy(0,-70); const i=$('#gdCidIn'); i&&i.focus(); },200);};
   $('#wzNext').onclick=()=>{ take();
     if(step===1&&!wz.legal){toast('Bitte Datenschutzerklärung und Nutzungsbedingungen bestätigen');return;}
     if(step===3){ if(!/^\d{4}-\d\d$/.test(wz.key)){toast('Bitte Monat wählen');return;} if(pnum(wz.g)==null||(wz.pv&&(pnum(wz.p)==null||pnum(wz.e)==null))){toast('Bitte die Zählerstände eintragen');return;} }
@@ -1466,7 +1637,7 @@ function updWater(){
 
 /* Einstellungen */
 function renderSettings(){
-  $('#cfgPv').checked=PV(); $('#cfgW').checked=WATER(); $('#icsBtnW').hidden=!WATER(); $('#appVer').textContent=APP_VERSION; renderSec(); renderReminderButtons();
+  $('#cfgPv').checked=PV(); $('#cfgW').checked=WATER(); $('#icsBtnW').hidden=!WATER(); $('#appVer').textContent=APP_VERSION; renderSec(); renderReminderButtons(); renderGd();
   const f=$('#setForm'); for(const [k,v] of Object.entries(S.settings)) if(f.elements[k]) f.elements[k].value=v??'';
   $('#unlock').checked=!!S.unlock; $('#unlockRow').hidden=!Object.keys(SEED.y).length; 
   const bytes=new Blob([JSON.stringify(S)]).size;
@@ -1504,8 +1675,8 @@ let tt; function toast(t){const e=$('#toast'); e.textContent=t; e.classList.add(
 const MIME={txt:'text/plain',pdf:'application/pdf',csv:'text/csv',json:'application/json'};
 function shareSheet(file,blob){
   $('#sheet').innerHTML=`<h2>${esc(file.name)}</h2><p class="note">Die Datei ist fertig (${nf(blob.size/1024,0)} KB).</p><div class="actions"><button class="btn" id="shGo">Teilen / In „Dateien“ sichern</button><button class="btn ghost" id="shX">Schließen</button></div>`;
-  $('#modal').classList.add('on'); $('#shX').onclick=closeModal;
-  return new Promise(res=>{$('#shGo').onclick=async()=>{closeModal(); res(await deliver(file,blob,true));};});
+  $('#modal').classList.add('on');
+  return new Promise(res=>{$('#shX').onclick=()=>{closeModal(); res(false);}; $('#shGo').onclick=async()=>{closeModal(); res(await deliver(file,blob,true));};});
 }
 async function deliver(file,blob,gesture){
   if(NATIVE){ const r=await nativeShare(file,blob); if(r!==null){ if(r) toast('Datei weitergegeben'); return r; } }
@@ -1723,18 +1894,31 @@ $('#unlock').addEventListener('change',e=>{S.unlock=e.target.checked; save(); re
 $('#tarSave').addEventListener('click',()=>{document.querySelectorAll('#tarTable input:not([disabled])').forEach(i=>{const y=i.dataset.ty,f=i.dataset.tf,v=pnum(i.value); const base=SEED.y[y]; S.tariffs[y]=S.tariffs[y]||{};
   const orig=base?(f==='fee'?0:base[f]):undefined; if(v==null||v===orig) delete S.tariffs[y][f]; else S.tariffs[y][f]=v;}); save(); renderSettings(); toast('Tarife gespeichert');});
 // Bei aktiver App-Sperre werden Sicherungen verschlüsselt (gleicher Schlüssel, öffnen mit Passwort oder Wiederherstellungscode)
-async function backupData(obj){ const json=JSON.stringify(obj); if(!(LMETA&&DK)) return {json,enc:false};
+// Abgleich-Passwort (gsync) kommt nie in Sicherungen
+async function backupData(obj){ obj=Object.assign({},obj); delete obj.gsync; const json=JSON.stringify(obj); if(!(LMETA&&DK)) return {json,enc:false};
   return {enc:true,json:JSON.stringify({stromstand:'enc',v:1,iter:LMETA.iter,sp:LMETA.sp,wp:LMETA.wp,sr:LMETA.sr,wr:LMETA.wr,created:new Date().toISOString(),d:b64e(await encU8(DK,TE.encode(json)))})}; }
 const bkName=(t,enc)=>`Stromstand_Sicherung${t}_${new Date().toISOString().slice(0,10)}${enc?'_verschluesselt':''}.json`;
 async function backupNow(){const b=await backupData(S); const ok=await download(bkName('',b.enc),b.json); if(ok){S.lastBackup=Date.now(); save(); renderAlerts();}}
 $('#bkOut').addEventListener('click',backupNow);
 async function blobToData(b){return new Promise(r=>{const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(b);});}
-$('#bkOutP').addEventListener('click',async()=>{
+async function backupWithPhotos(){
   toast('Sicherung mit Fotos wird erstellt …'); const ph={};
   for(const k of PHOTOS){const b=await IDB.pget(k).catch(()=>null); if(b) ph[k]=await blobToData(b);}
   const b=await backupData(Object.assign({},S,{photos:ph})); const ok=await download(bkName('_mit_Fotos',b.enc),b.json,{sheet:true});
-  if(ok){S.lastBackup=Date.now(); save(); renderAlerts();}
-});
+  if(ok){S.lastBackup=Date.now(); save(); renderAlerts();} return ok;
+}
+$('#bkOutP').addEventListener('click',backupWithPhotos);
+// Vor dem Löschen: Sicherung anbieten (danach jederzeit ohne Google per „Sicherung laden“ wieder einspielbar)
+function backupFirst(what,next){
+  sheet(`<h2>Vorher eine Sicherung exportieren?</h2><p class="note" style="margin-top:0">${what} Mit einer Sicherungsdatei (z. B. in iCloud Drive) kannst du alles später jederzeit über „Sicherung laden“ wieder einspielen – auch ohne Google Drive.</p>
+    <div class="actions"><button class="btn" id="bfP">Sicherung inkl. Zählerfotos</button><button class="btn ghost" id="bfD">Nur Daten (.json)</button></div>
+    <div class="actions"><button class="btn ghost" id="bfSkip">Ohne Sicherung weiter</button><button class="btn ghost" id="bfX">Abbrechen</button></div>`);
+  const run=async fn=>{ closeModal(); const ok=await fn(); if(ok){ toast('Sicherung gespeichert'); setTimeout(next,400); } else backupFirst(what,next); };
+  $('#bfP').onclick=()=>run(backupWithPhotos);
+  $('#bfD').onclick=()=>run(async()=>{ const b=await backupData(S); const ok=await download(bkName('',b.enc),b.json); if(ok){S.lastBackup=Date.now(); save(); renderAlerts();} return ok; });
+  $('#bfSkip').onclick=()=>{ closeModal(); next(); };
+  $('#bfX').onclick=closeModal;
+}
 // Vergleich
 $('#cMode').addEventListener('change',e=>{cmp.mode=e.target.value; renderCompare();});
 $('#cRange').addEventListener('change',e=>{cmp.range=e.target.value; renderCompare();});
@@ -1766,16 +1950,18 @@ async function importFile(e){const f=e.target.files[0]; if(!f)return; try{let o=
   S.events.filter(e=>e.hist).forEach(h=>{if(!o.events.some(e=>e.id===h.id)) o.events.push(h);});
   if(o.seed) o.histSeeded=true;
   if(!o.settings||!o.settings.name) o.settings=Object.assign({},o.settings||{},S.settings);
-  S=normalize(o); save(); closeModal(); wz=null; renderAll(); toast('Sicherung geladen');}catch(err){toast('Datei ist keine gültige Sicherung');} e.target.value='';}
+  o.gsync=S.gsync||null; S=normalize(o); GD.snap=null; await save(); gdTrack(); if(gdOn()) gdKick(800);   // mit Abgleich: Sicherung ergänzt, neuere Stände der anderen Geräte bleiben
+  closeModal(); wz=null; renderAll(); toast('Sicherung geladen');}catch(err){toast('Datei ist keine gültige Sicherung');} e.target.value='';}
 $('#bkIn').addEventListener('change',importFile); $('#seedIn').addEventListener('change',importFile);
-$('#reset').addEventListener('click',()=>ask('Alle eigenen Einträge, Korrekturen und Wasserstände löschen? Importierte Startdaten bleiben erhalten.','Alles zurücksetzen',()=>{const st=S.settings, sd=S.seed, he=S.events.filter(e=>e.hist); S=normalize(Object.assign(defState(),{settings:st,seed:sd,events:he,histSeeded:true})); save(); renderAll(); toast('Zurückgesetzt');}));
+$('#reset').addEventListener('click',()=>ask('Alle eigenen Einträge, Korrekturen und Wasserstände löschen? Importierte Startdaten bleiben erhalten.'+(gdOn()?' Achtung: Der Abgleich ist eingeschaltet – die Einträge werden auch auf den anderen Geräten gelöscht.':''),'Alles zurücksetzen',()=>{const st=S.settings, sd=S.seed, he=S.events.filter(e=>e.hist); S=normalize(Object.assign(defState(),{settings:st,seed:sd,events:he,histSeeded:true})); save(); renderAll(); toast('Zurückgesetzt');}));
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>charts.forEach((_,c)=>paint(c)));
 new MutationObserver(()=>charts.forEach((_,c)=>paint(c))).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 document.fonts&&document.fonts.ready.then(()=>charts.forEach((_,c)=>paint(c)));
 
 if(innerWidth>=900) $('#dMonths').open=true;
 renderYears(); go(location.hash.slice(1)||'jahr');
-loadLocal().then(()=>{renderAll(); if(!S.setupDone&&!Object.keys(S.entries).length) openWizard(1); if(NATIVE) scheduleReminders();});
+try{ if(sessionStorage.getItem('ss_selftest')==='1') window.__T={get S(){return S},set S(v){S=v},save:()=>save(),get PHOTOS(){return PHOTOS},IDB,SEED:()=>SEED,LOCK:()=>LOCK}; }catch(e){}   // nur für automatische Tests
+if(!gdPre()) loadLocal().then(()=>{renderAll(); GD.snap=null; gdTrack(); const gdNew=gdOn()&&!S.setupDone; if(!S.setupDone&&!Object.keys(S.entries).length&&!gdNew) openWizard(1); if(NATIVE) scheduleReminders(); if(gdOn()) gdKick(GD.fresh||gdNew?300:2500);});
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:'){ navigator.serviceWorker.register('sw.js').then(reg=>{
   reg.addEventListener('updatefound',()=>{const w=reg.installing; w&&w.addEventListener('statechange',()=>{ if(w.state==='installed'&&navigator.serviceWorker.controller) toast('Update geladen – beim nächsten Start aktiv'); });});
 }).catch(()=>{}); }
