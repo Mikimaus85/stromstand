@@ -75,6 +75,8 @@ h2{font-size:21px;margin:0 0 10px}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .ch h3{margin:0 0 2px;font-size:17px}.ch p{margin:0 0 8px;font-size:13px;color:var(--mut)}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#tarTable{table-layout:fixed}#tarTable th{white-space:normal;font-size:12.5px;line-height:1.25;vertical-align:bottom;padding:6px 3px}#tarTable th:first-child,#tarTable td:first-child{width:42px}#tarTable td{padding:6px 3px}
+.tin{width:100%;min-width:50px;box-sizing:border-box;font:16px system-ui;padding:8px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.tin:disabled{opacity:.6}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 th{font-size:13px;color:var(--mut);font-weight:600}
@@ -474,7 +476,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
 const EMPTY_SEED={y:{},y2014:[],water:[]};
 let SEED = EMPTY_SEED;
 let LOCK = '2026-12';                 // ab hier frei erfassbar (wird aus den Daten berechnet)
-const APP_VERSION='1.4.1';
+const APP_VERSION='1.4.2';
 const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const MONL = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const C = {prod:'#F2B705',self:'#F26B21',feed:'#1B9AAA',grid:'#5B5FC7',net:'#9AA3A8',water:'#2E86DE'};
@@ -1646,8 +1648,8 @@ function renderSettings(){
       $('#stInfo').textContent=`Belegt: ${nf(bytes/1024,0)} KB Daten · ${PHOTOS.size} Zählerfotos${q&&q.quota?` · verfügbar ca. ${nf(q.quota/1048576,0)} MB`:''}${p===true?' · dauerhaft gespeichert ✓':''}${storeOk?'':' · ACHTUNG: Gerätespeicher nicht verfügbar'}.`;});}).catch(()=>{});
   const ys=years().filter(y=>y>=2015).reverse();
   const v=x=>x==null?'':String(x).replace('.',',');
-  $('#tarTable').innerHTML=`<tr><th>Jahr</th><th>Preis €/kWh</th><th>Vergütung €/kWh</th><th>Grundpreis €/J.</th><th>Vorausgezahlt €</th></tr>`+ys.map(y=>{const t=tariff(y), lock=!(y>=+LOCK.slice(0,4)||S.unlock);
-    return `<tr><td>${y}</td>${['price','tariff','fee','prepaid'].map(f=>`<td><input data-ty="${y}" data-tf="${f}" inputmode="decimal" value="${v(t[f])}" ${lock?'disabled':''} style="width:92px;font:16px system-ui;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></td>`).join('')}</tr>`;}).join('');
+  $('#tarTable').innerHTML=`<tr><th>Jahr</th><th>Preis €/kWh</th><th>Vergü&shy;tung €/kWh</th><th>Grund&shy;preis €/J.</th><th>Voraus&shy;gezahlt €</th></tr>`+ys.map(y=>{const t=tariff(y), lock=!(y>=+LOCK.slice(0,4)||S.unlock);
+    return `<tr><td>${y}</td>${['price','tariff','fee','prepaid'].map(f=>`<td><input data-ty="${y}" data-tf="${f}" inputmode="decimal" value="${v(t[f])}" ${lock?'disabled':''} class="tin"></td>`).join('')}</tr>`;}).join('');
 }
 
 /* ---------- Bearbeiten-Dialog für historische Monate ---------- */
