@@ -1,6 +1,6 @@
 {
   "name": "stromstand",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "private": true,
   "description": "Strom, Solar und Wasser: Zählerstände erfassen, Kosten und Abschläge berechnen",
   "license": "UNLICENSED",

@@ -5,6 +5,8 @@ Offline-Web-App (PWA) und App-Store-Version zum Erfassen von Strom-, PV-, Einspe
 - Läuft komplett auf dem Gerät, Daten und Fotos bleiben lokal (IndexedDB), optional verschlüsselt (AES-256).
 - Dieses Repository enthält **keine persönlichen Daten**.
 - Optional: Abgleich zwischen iPhone und iPad über Google Drive (verschlüsselt, nur App-Ordner, gleiche Client-ID wie Geldverteiler/Trockenbau; Weiterleitungs-URI https://mikimaus85.github.io/stromstand/ eintragen).
+- Optional: KI-Unterstützung mit eigenem Anthropic-Schlüssel (nur Web-Version).
+- Texterkennung liegt im Repository (`tesseract*.js`, `worker.min.js`, `eng.traineddata.gz`), kein fremder Server.
 - Web-App: Seite in Safari öffnen → Teilen → „Zum Home-Bildschirm“.
 
 ## App-Store-Version (iOS und Android)
@@ -20,4 +22,4 @@ Dieselbe App wird mit Capacitor verpackt und bekommt native Funktionen: Mitteilu
 
 Projektdateien: `package.json`, `capacitor.config.json`, `PrivacyInfo.xcprivacy`, `ic_stat_stromstand.xml`, `icon-1024.png`, `icon-foreground.png`.
 
-Version 1.4.2
+Version 1.5.0
