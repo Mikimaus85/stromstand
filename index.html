@@ -411,7 +411,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
           <label class="chk" style="color:var(--ink)"><input type="checkbox" id="cfgPv"> Photovoltaik vorhanden (Erzeugungs- und Einspeisezähler)</label>
           <label class="chk" style="color:var(--ink)"><input type="checkbox" id="cfgW"> Wasserzähler erfassen</label>
           <div class="actions"><button class="btn ghost" id="icsBtn">📅 Monatliche Ablese-Erinnerung</button><button class="btn ghost" id="icsBtnW">📅 Wasser-Erinnerung (31.12.)</button><button class="btn ghost" id="wzAgain">Einrichtungs-Assistent</button></div>
-          <p class="note webonly">Die Erinnerung wird als wiederkehrender Termin (letzter Tag jedes Monats, 19 Uhr, mit Hinweis) in deinen Kalender eingetragen.</p><p class="note apponly">Du bekommst am letzten Tag jedes Monats um 19 Uhr eine Mitteilung, beim Wasser am 31.12. Die Mitteilungen plant dein Gerät selbst.</p>
+          <p class="note webonly">Freiwillig: Die Erinnerung wird als wiederkehrender Termin (letzter Tag jedes Monats, 19 Uhr, mit Hinweis) in deinen Kalender eingetragen. Zum Stoppen den Knopf noch einmal antippen.</p><p class="note apponly">Du bekommst am letzten Tag jedes Monats um 19 Uhr eine Mitteilung, beim Wasser am 31.12. Die Mitteilungen plant dein Gerät selbst.</p>
         </div>
         <div class="card" style="margin-top:14px">
           <h2>Daten &amp; Sicherung</h2>
@@ -485,7 +485,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
 const EMPTY_SEED={y:{},y2014:[],water:[]};
 let SEED = EMPTY_SEED;
 let LOCK = '2026-12';                 // ab hier frei erfassbar (wird aus den Daten berechnet)
-const APP_VERSION='1.5.0';
+const APP_VERSION='1.6.0';
 const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const MONL = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const C = {prod:'#F2B705',self:'#F26B21',feed:'#1B9AAA',grid:'#5B5FC7',net:'#9AA3A8',water:'#2E86DE'};
@@ -603,7 +603,8 @@ async function toggleReminder(kind){
   toast(S.remind[kind]?(kind==='m'?'Monatliche Erinnerung eingeschaltet (letzter Tag, 19 Uhr)':'Wasser-Erinnerung zum 31.12. eingeschaltet'):'Erinnerung ausgeschaltet');
 }
 function renderReminderButtons(){
-  if(!NATIVE) return; const R=S.remind||{};
+  if(!NATIVE){ const K=S.kal||{}; [['#icsBtn','m','Monatliche Ablese-Erinnerung'],['#icsBtnW','w','Wasser-Erinnerung (31.12.)'],['#wz_ics','m','Monatliche Erinnerung'],['#wz_icsw','w','Wasser-Erinnerung']].forEach(([id,k,t])=>{ const b=$(id); if(b) b.textContent=K[k]?'✅ '+t+': an (stoppen)':'📅 '+t+' eintragen'; }); return; }
+  const R=S.remind||{};
   const set=(id,on,t)=>{const b=$(id); if(b){b.textContent=(on?'🔔 ':'🔕 ')+t+(on?' – an':' – aus'); b.classList.toggle('dark',!!on); b.classList.toggle('ghost',!on);}};
   set('#icsBtn',R.m,'Monatliche Erinnerung'); set('#icsBtnW',R.w,'Wasser-Erinnerung (31.12.)');
   set('#wz_ics',R.m,'Monatliche Erinnerung'); set('#wz_icsw',R.w,'Wasser-Erinnerung');
@@ -1484,7 +1485,12 @@ function finishWizard(){
   S.setupDone=true; LOCK=computeLock(S); curYear=fy; save(); renderAll();
 }
 /* Kalender-Erinnerung: feste .ics-Dateien neben der App – das iPhone zeigt dann „Zum Kalender hinzufügen“ */
-function calendarReminder(kind){ if(NATIVE){ toggleReminder(kind); return; } location.href = kind==='w' ? 'erinnerung-wasser.ics' : 'erinnerung.ics'; }
+function calendarReminder(kind){ if(NATIVE){ toggleReminder(kind); return; }
+  const K=Object.assign({m:false,w:false},S.kal||{}), name=kind==='w'?'Wasser-Erinnerung':'Ablese-Erinnerung', titel=kind==='w'?'Wasserzähler ablesen (Stromstand)':'Zählerstände ablesen (Stromstand)', ein=()=>{ S.kal=Object.assign(K,{[kind]:true}); save(); renderReminderButtons(); location.href = kind==='w' ? 'erinnerung-wasser.ics' : 'erinnerung.ics'; };
+  if(!K[kind]){ ein(); return; }
+  const wz=document.querySelector('#wzNext'); if(wz&&$('#modal').classList.contains('on')){ toast(name+' ist schon eingetragen. Stoppen kannst du sie unter Einstellungen.'); return; }
+  sheet(`<h2>${name} stoppen?</h2><p class="note" style="margin-top:0">Der Termin steht in deinem Kalender und lässt sich nur dort löschen:</p><ol class="note" style="padding-left:20px"><li>Kalender-App öffnen und den nächsten Termin „${titel}“ antippen.</li><li>„Ereignis löschen“ wählen.</li><li>„Alle zukünftigen Ereignisse löschen“ antippen.</li></ol><div class="actions"><button class="btn" id="klAus">Erledigt, Erinnerung ist aus</button><button class="btn ghost" id="klNeu">Noch einmal eintragen</button><button class="btn ghost" id="klX">Abbrechen</button></div>`);
+  $('#klX').onclick=()=>closeModal(); $('#klNeu').onclick=()=>{ closeModal(); ein(); }; $('#klAus').onclick=()=>{ closeModal(); S.kal=Object.assign(K,{[kind]:false}); save(); renderReminderButtons(); toast(name+' ist aus'); }; }
 $('#wzOpen').addEventListener('click',()=>{wz=null; openWizard(1);});
 $('#wzAgain').addEventListener('click',()=>{wz=null; openWizard(1);});
 $('#icsBtn').addEventListener('click',()=>calendarReminder('m'));
@@ -2076,7 +2082,7 @@ function go(v){if((v==='solar'&&!PV())||(v==='wasser'&&!WATER())||(v==='ki'&&NAT
   if(location.hash.slice(1)!==view) history.replaceState(null,'','#'+view);
   renderView(); window.scrollTo(0,0);}
 function renderView(){ if(view==='jahr')renderYear(); else if(view==='erfassen')renderEntry(); else if(view==='solar')renderSolar(); else if(view==='wasser')renderWater(); else if(view==='vergleich')renderCompare(); else if(view==='ki')renderKi(); else renderSettings(); renderAlerts(); }
-function renderAll(){ applyCfg(); renderYears(); renderView(); labelCharts(); }
+function renderAll(){ renderReminderButtons(); applyCfg(); renderYears(); renderView(); labelCharts(); }
 function labelCharts(){ document.querySelectorAll('canvas').forEach(c=>{ if(c.id==='ocrCv'){c.setAttribute('aria-label','Zählerfoto – Rahmen um die Ziffern ziehen');return;} const h=c.closest('.card,.fig,section')?.querySelector('h2,h3'); c.setAttribute('role','img'); c.tabIndex=0; c.setAttribute('aria-label',(h?h.textContent.trim():'Grafik')+' – Diagramm; Pfeiltasten zeigen die Werte, sie stehen auch in der Tabelle'); }); }
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 document.querySelectorAll('[data-v]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); go(a.dataset.v);}));
