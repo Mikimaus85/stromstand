@@ -1,7 +1,7 @@
 // Stromstand – Offline-Cache. Bei jedem Update VERSION erhöhen.
-const VERSION = 'stromstand-v14';
+const VERSION = 'stromstand-v16';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
-  './hilfe.html', './datenschutz.html', './impressum.html', './nutzungsbedingungen.html', './anbieter.js', './erinnerung.ics', './erinnerung-wasser.ics'];
+  './hilfe.html', './datenschutz.html', './impressum.html', './nutzungsbedingungen.html', './anbieter.js', './werbung.html', './icon-32.png', './erinnerung.ics', './erinnerung-wasser.ics'];
 const RUNTIME = 'stromstand-ocr-2';   // Texterkennung: große Dateien, erst bei Bedarf laden und dann behalten
 const OCR = /\/(tesseract[\w.-]*\.js|worker\.min\.js|eng\.traineddata\.gz)$/;
 self.addEventListener('install', e => {

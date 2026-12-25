@@ -94,7 +94,7 @@ tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
 .roll{display:flex;align-items:center;gap:8px;background:#0E1112;border-radius:12px;padding:6px 10px;border:2px solid #384046}
 .roll:focus-within{border-color:var(--sun)}
 .roll input{flex:1;background:transparent;border:0;color:#fff;font:700 34px/1.1 -apple-system,system-ui,sans-serif;letter-spacing:2px;outline:none;width:100%;min-height:48px}
-.roll input::placeholder{color:#4B5459}
+.roll input::placeholder{color:#7A868C;font-size:22px;letter-spacing:0;font-weight:600}
 .roll span{color:#8D979C;font-weight:600}
 .meter .info{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:14px;color:#B9C1C5}
 .meter .delta{font:700 20px -apple-system,system-ui,sans-serif;color:var(--sun)}
@@ -216,7 +216,7 @@ canvas{touch-action:manipulation}.fig canvas{cursor:pointer}
 td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
 .up{color:var(--neg)}.down{color:var(--pos)}
 .bar svg{width:24px;height:24px}
-.toast{position:fixed;left:50%;bottom:calc(90px + var(--safeB));transform:translateX(-50%) translateY(20px);background:#000;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;z-index:60;max-width:90vw;font-weight:600;pointer-events:none}
+.toast{width:max-content;position:fixed;left:50%;bottom:calc(90px + var(--safeB));transform:translateX(-50%) translateY(20px);background:#000;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;z-index:60;max-width:90vw;font-weight:600;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
 .modal.on{display:flex}
@@ -225,8 +225,16 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
 .sync i{width:8px;height:8px;border-radius:50%;background:#6B7378;display:inline-block}
 .sync.ok i{background:#3DD68C}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:290px}.sheet{border-radius:18px;margin-bottom:5vh}.modal{align-items:center}}
-@media(min-width:900px){nav.tabs{display:flex}.bar{display:none}body{padding-bottom:0}.yearwrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}#moneyBox{grid-column:2;grid-row:1;position:sticky;top:150px}#charts{grid-column:1;grid-row:1}.toast{bottom:30px}}
+@media(min-width:900px){nav.tabs{display:flex}.bar{display:none}body{padding-bottom:0}.yearwrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}#moneyBox{grid-column:2;grid-row:1;position:sticky;top:150px}#yl{grid-column:1;grid-row:1}.toast{bottom:30px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#chTabs{flex-wrap:nowrap;scrollbar-width:none;margin:0 0 10px}#chTabs:empty{display:none}#chTabs::-webkit-scrollbar{display:none}#chTabs button{flex:none}
+.verdict{border-radius:12px;padding:11px 13px;margin:12px 0;font-weight:600;line-height:1.4;background:#2A3236;color:#fff;border-left:5px solid var(--vc)}
+.scroll table th:first-child,.scroll table td:first-child{position:sticky;left:0;background:var(--card);z-index:1}#tarTable th:first-child,#tarTable td:first-child{position:static}.heat td[colspan]{position:static!important}
+#v-einstellungen .fold{padding:6px 16px}#v-einstellungen .fold[open]{padding-bottom:16px}#v-einstellungen .grid>div>details+details{margin-top:12px}#v-einstellungen summary h2{font-size:18px}#v-einstellungen .g2{align-items:start}
+summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:8px}
+.demo{background:#5B5FC7;color:#fff}.demo .btn{background:#fff;color:#1E2326}
+@media(max-width:430px){.ctl{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:900px) and (max-width:1179px){#yl .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.yearwrap{grid-template-columns:minmax(0,1fr) 330px}}
 </style>
 </head>
 <body>
@@ -234,7 +242,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
   <div class="top">
     <div class="brand"><span class="plate">kWh</span> Stromstand</div>
     <nav class="tabs" id="tabs">
-      <a href="#jahr" data-v="jahr">Jahr</a><a href="#erfassen" data-v="erfassen">Erfassen<i class="dot" data-dot></i></a><a href="#solar" data-v="solar">Solar</a><a href="#vergleich" data-v="vergleich">Vergleich</a><a href="#wasser" data-v="wasser">Wasser</a><a href="#einstellungen" data-v="einstellungen">Einstellungen</a>
+      <a href="#jahr" data-v="jahr">Übersicht</a><a href="#erfassen" data-v="erfassen">Erfassen<i class="dot" data-dot></i></a><a href="#solar" data-v="solar">Solar</a><a href="#vergleich" data-v="vergleich">Vergleich</a><a href="#wasser" data-v="wasser">Wasser</a><a href="#einstellungen" data-v="einstellungen">Optionen</a>
     </nav>
     <div class="sync" id="sync"><i></i><span>lokal</span></div>
   </div>
@@ -246,13 +254,16 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
   <section class="view" id="v-jahr">
     <div id="alerts"></div>
     <div class="alert" id="noSeed" hidden><span>Willkommen bei Stromstand! Richte die App in 2 Minuten ein – oder lade eine vorhandene Sicherung.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="wzOpen">Einrichten</button><label class="btn" style="display:inline-flex;align-items:center;background:#fff;color:#1E2326">Sicherung laden<input type="file" id="seedIn" accept=".json,application/json" hidden></label></span></div>
-    <div id="lastCard"></div>
-    <h1 id="yTitle">Strom 2026</h1>
+    <h1 id="yTitle">Strom</h1>
     <p class="sub" id="ySub"></p>
-    <div class="kpis" id="kpis"></div>
     <div class="yearwrap">
       <div id="moneyBox"></div>
-      <div class="grid g2" id="charts"></div>
+      <div id="yl">
+        <div class="kpis" id="kpis"></div>
+        <div id="lastCard"></div>
+        <div class="chips scroll" id="chTabs" role="group" aria-label="Diagramm wählen"></div>
+        <div class="grid g2" id="charts"></div>
+      </div>
     </div>
     <details class="card fold" style="margin-top:14px" id="dMonths">
       <summary><h2>Monatswerte</h2></summary>
@@ -270,7 +281,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
   <!-- ERFASSEN -->
   <section class="view" id="v-erfassen">
     <h1>Zählerstände eintragen</h1>
-    <p class="sub">Am Monatsende ablesen und die Zählerstände eintragen (oder per 📷 ablesen lassen) – Verbrauch, Zahlungen und Grafiken werden sofort neu berechnet. Zählerwechsel und Zwischenablesungen trägst du weiter unten als Sondereintrag ein.</p>
+    <p class="sub">Am Monatsende ablesen, eintragen, speichern. Den Rest rechnet die App.</p>
     <div class="grid g2">
       <div>
         <label class="f">Monat (Stand zum Monatsende)
@@ -290,9 +301,9 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
     <div class="grid g2" id="sonder">
       <div class="card">
         <h2>Sondereintrag</h2>
-        <p class="note" style="margin-top:0">Für Zählerwechsel (alle 4 Zähler) oder eine Zwischenablesung an einem beliebigen Tag. Der alte Zähler wird mit Nummer, Datum und Endstand archiviert; der Verbrauch wird über den Wechsel hinweg korrekt berechnet.</p>
+        <p class="note" style="margin-top:0">Für einen Zählerwechsel oder eine Zwischenablesung an einem beliebigen Tag. Der alte Zähler wird mit Nummer, Datum und Endstand archiviert; der Verbrauch wird über den Wechsel hinweg korrekt berechnet.</p>
         <div class="form2">
-          <label class="f">Datum<input type="date" id="xDate" min="2014-06-01"></label>
+          <label class="f">Datum<input type="date" id="xDate"></label>
           <label class="f">Zähler<select id="xMeter"><option value="p">PV-Erzeugung</option><option value="e">Einspeisung</option><option value="g">Netzbezug</option><option value="w">Wasser</option></select></label>
         </div>
         <label class="f">Art<select id="xKind"><option value="swap">Zählerwechsel</option><option value="read">Zwischenablesung</option></select></label>
@@ -309,7 +320,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
       <div class="card"><h2>Sondereinträge</h2><div class="list" id="xList"></div></div>
     </div></details>
     <details class="card fold" style="margin-top:14px" id="dMeters">
-      <summary><h2>Meine 4 Zähler (Nummern &amp; Archiv)</h2></summary>
+      <summary><h2>Meine Zähler: Nummern und Archiv</h2></summary>
       <p class="note" style="margin-top:0">Aktueller Zähler mit Nummer, Einbaudatum und Anfangsstand – darunter das Archiv der ausgebauten Zähler.</p>
       <div class="grid g2" id="mtrs"></div>
     </details>
@@ -363,7 +374,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
       </div>
     </div>
     <div class="kpis" id="wKpis" style="margin-top:14px"></div>
-    <div class="card"><h2>Wassertabelle</h2><div class="scroll"><table id="wTable"></table></div><p class="note">Pro Person = Verbrauch ÷ Personen im Haushalt (Einstellungen). „Zusammen“ = Gesamtverbrauch seit Einzug.</p></div>
+    <div class="card"><h2>Wassertabelle</h2><div class="scroll"><table id="wTable"></table></div><p class="note">Pro Person = Verbrauch ÷ Personen im Haushalt (Optionen). „Zusammen“ = Gesamtverbrauch seit Einzug.</p></div>
     <div class="actions"><button class="btn dark" data-act="pdfw">PDF Wasser</button><button class="btn ghost" data-act="csvw">CSV Wasser</button></div>
   </section>
 
@@ -372,11 +383,36 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
 
   <!-- EINSTELLUNGEN -->
   <section class="view" id="v-einstellungen">
-    <h1>Einstellungen</h1>
-    <p class="sub">Deine Daten erscheinen im PDF-Bericht und im Export.</p>
+    <h1>Optionen</h1>
+    <p class="sub">Tippe auf einen Bereich, um ihn zu öffnen.</p>
     <div class="grid g2">
-      <div class="card">
-        <h2>Meine Daten</h2>
+      <div><details class="card fold" id="tarCard" open><summary><h2>Tarife und Abschläge</h2></summary>
+          <p class="note" style="margin-top:0">Preise stehen auf deiner Stromrechnung. Cent oder Euro eintragen, die App erkennt beides (32 oder 0,32). Abschläge: Summe des ganzen Jahres.</p>
+          <div class="scroll"><table id="tarTable"></table></div>
+          <div class="actions"><button class="btn" id="tarSave">Tarife speichern</button><button class="btn ghost" id="tarAdd">＋ Preisänderung im Jahr</button><button class="btn ghost aionly" id="tarDoc" hidden>📄 Aus Rechnung lesen</button></div><div class="list" id="tarCh"></div>
+        </details><details class="card fold"><summary><h2>Zähler und Erinnerung</h2></summary>
+          <label class="chk" style="color:var(--ink)"><input type="checkbox" id="cfgPv"> Photovoltaik vorhanden (Erzeugungs- und Einspeisezähler)</label>
+          <label class="chk" style="color:var(--ink)"><input type="checkbox" id="cfgW"> Wasserzähler erfassen</label>
+          <form id="refForm" style="margin-top:14px"><div class="form2"><label class="f" id="refGl">Jahresverbrauch laut letzter Rechnung (kWh)<input id="refG" inputmode="decimal"></label><label class="f" id="refEl">Einspeisung im letzten Jahr (kWh)<input id="refE" inputmode="decimal"></label><label class="f" id="refWl">Wasser und Abwasser (€ je m³, optional)<input id="refW" inputmode="decimal" placeholder="z. B. 4,50"></label></div><p class="note" id="refN" style="margin-top:0">Hilft der Prognose, bis ein volles Jahr in der App steht.</p><button class="btn">Werte speichern</button></form>
+          <div class="actions"><button class="btn ghost" id="icsBtn">📅 Monatliche Ablese-Erinnerung</button><button class="btn ghost" id="icsBtnW">📅 Wasser-Erinnerung (31.12.)</button><button class="btn ghost" id="wzAgain">Einrichtungs-Assistent</button></div>
+          <p class="note webonly">Freiwillig: Die Erinnerung wird als wiederkehrender Termin (letzter Tag jedes Monats, 19 Uhr, mit Hinweis) in deinen Kalender eingetragen. Zum Stoppen den Knopf noch einmal antippen.</p><p class="note apponly">Du bekommst am letzten Tag jedes Monats um 19 Uhr eine Mitteilung, beim Wasser am 31.12. Die Mitteilungen plant dein Gerät selbst.</p>
+        </details><details class="card fold" id="bkCard"><summary><h2>Datensicherung</h2></summary>
+          <label class="chk" style="color:var(--ink)" id="unlockRow"><input type="checkbox" id="unlock"><span>Importierte historische Werte bearbeiten erlauben</span></label>
+          <p class="note">Alle Daten werden nur auf diesem Gerät gespeichert (nicht im Internet). Die App funktioniert auch ohne Internet. <span id="stInfo"></span></p>
+
+          <p class="note">Exportiere regelmäßig eine Sicherung, z. B. in iCloud Drive oder Google Drive – damit überträgst du die Daten auch auf ein zweites Gerät. Wird das App-Symbol gelöscht, sind die Daten auf dem Gerät weg.</p>
+          <div class="actions">
+            <button class="btn" id="bkOutP">Alles sichern, mit Fotos</button>
+            <button class="btn ghost" id="bkOut">Nur Daten, ohne Fotos</button>
+            <label class="btn ghost" style="display:inline-flex;align-items:center">Sicherung laden<input type="file" id="bkIn" accept=".json,application/json" hidden></label>
+            <button class="btn red" id="reset">Eigene Einträge zurücksetzen</button>
+          </div>
+        </details><details class="card fold" id="secCard"><summary><h2>App-Sperre und Löschen</h2></summary>
+          <div id="secBody"></div>
+          <div class="actions"><button class="btn red" id="wipeAll">Alle Daten löschen</button></div>
+          <p class="note">Löscht Einträge, Startdaten, Fotos, Einstellungen und die App-Sperre unwiderruflich von diesem Gerät.</p>
+        </details></div>
+      <div><details class="card fold"><summary><h2>Meine Daten</h2></summary>
         <form id="setForm" autocomplete="on">
           <label class="f">Name / Haushalt<input name="name" autocomplete="name"></label>
           <label class="f">Straße und Hausnummer<input name="street" autocomplete="street-address"></label>
@@ -398,57 +434,18 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
           <label class="f">Anlage (z. B. kWp, Inbetriebnahme)<input name="plant"></label>
           <div class="actions"><button class="btn" type="submit">Daten speichern</button></div>
         </form>
-      </div>
-      <div>
-        <div class="card">
-          <h2>Tarife &amp; Vorauszahlung je Jahr</h2>
-          <p class="note" style="margin-top:0">Verbrauch × Arbeitspreis + Grundpreis, Einspeisung × Vergütung. Grundpreis und Abschläge sind optional.</p>
-          <div class="scroll"><table id="tarTable"></table></div>
-          <div class="actions"><button class="btn" id="tarSave">Tarife speichern</button><button class="btn ghost" id="tarAdd">＋ Preisänderung im Jahr</button><button class="btn ghost aionly" id="tarDoc" hidden>📄 Aus Rechnung lesen</button></div><div class="list" id="tarCh"></div>
-        </div>
-        <div class="card" style="margin-top:14px">
-          <h2>Meine Zähler &amp; Erinnerung</h2>
-          <label class="chk" style="color:var(--ink)"><input type="checkbox" id="cfgPv"> Photovoltaik vorhanden (Erzeugungs- und Einspeisezähler)</label>
-          <label class="chk" style="color:var(--ink)"><input type="checkbox" id="cfgW"> Wasserzähler erfassen</label>
-          <div class="actions"><button class="btn ghost" id="icsBtn">📅 Monatliche Ablese-Erinnerung</button><button class="btn ghost" id="icsBtnW">📅 Wasser-Erinnerung (31.12.)</button><button class="btn ghost" id="wzAgain">Einrichtungs-Assistent</button></div>
-          <p class="note webonly">Freiwillig: Die Erinnerung wird als wiederkehrender Termin (letzter Tag jedes Monats, 19 Uhr, mit Hinweis) in deinen Kalender eingetragen. Zum Stoppen den Knopf noch einmal antippen.</p><p class="note apponly">Du bekommst am letzten Tag jedes Monats um 19 Uhr eine Mitteilung, beim Wasser am 31.12. Die Mitteilungen plant dein Gerät selbst.</p>
-        </div>
-        <div class="card" style="margin-top:14px">
-          <h2>Daten &amp; Sicherung</h2>
-          <label class="chk" style="color:var(--ink)" id="unlockRow"><input type="checkbox" id="unlock"><span>Importierte historische Werte bearbeiten erlauben</span></label>
-          <p class="note">Alle Daten werden nur auf diesem Gerät gespeichert (IndexedDB – kein 5-MB-Limit). Die App funktioniert auch ohne Internet. <span id="stInfo"></span></p>
-
-          <p class="note">Exportiere regelmäßig eine Sicherung, z. B. in iCloud Drive oder Google Drive – damit überträgst du die Daten auch auf ein zweites Gerät. Wird das App-Symbol gelöscht, sind die Daten auf dem Gerät weg.</p>
-          <div class="actions">
-            <button class="btn ghost" id="bkOut">Sicherung exportieren (.json)</button>
-            <button class="btn ghost" id="bkOutP">Sicherung inkl. Zählerfotos</button>
-            <label class="btn ghost" style="display:inline-flex;align-items:center">Sicherung laden<input type="file" id="bkIn" accept=".json,application/json" hidden></label>
-            <button class="btn red" id="reset">Eigene Einträge zurücksetzen</button>
-          </div>
-        </div>
-        <div class="card webonly" style="margin-top:14px" id="gdCard">
-          <h2>Abgleich zwischen Geräten (Google Drive)</h2>
+      </details><details class="card webonly fold" id="gdCard"><summary><h2>Mehrere Geräte (Google Drive)</h2></summary>
           <div id="gdBody"></div>
-        </div>
-        <div class="card webonly" style="margin-top:14px" id="aiCard"><h2>KI-Unterstützung (freiwillig)</h2><div id="aiBody"></div></div>
-        <div class="card" style="margin-top:14px" id="secCard">
-          <h2>Datenschutz &amp; Sicherheit</h2>
-          <div id="secBody"></div>
-          <div class="actions"><button class="btn red" id="wipeAll">Alle Daten löschen</button></div>
-          <p class="note">Löscht Einträge, Startdaten, Fotos, Einstellungen und die App-Sperre unwiderruflich von diesem Gerät.</p>
-        </div>
-        <div class="card" style="margin-top:14px">
-          <h2>Über Stromstand</h2>
+        </details><details class="card webonly fold" id="aiCard"><summary><h2>KI-Unterstützung (freiwillig)</h2></summary><div id="aiBody"></div></details><details class="card fold"><summary><h2>Über Stromstand</h2></summary>
           <p class="note" style="margin-top:0">Version <span id="appVer"></span> · Kein Konto, keine Werbung, kein Tracking. Alle Daten und Fotos bleiben auf diesem Gerät.</p>
-          <div class="actions legal"><a class="btn ghost" href="hilfe.html" target="_blank" rel="noopener">Hilfe</a><a class="btn ghost" href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a><a class="btn ghost" href="nutzungsbedingungen.html" target="_blank" rel="noopener">Nutzungsbedingungen</a><a class="btn ghost" href="impressum.html" target="_blank" rel="noopener">Impressum</a></div>
-        </div>
-      </div>
+          <div class="actions legal"><button class="btn ghost webonly" id="shareApp" type="button">App weiterempfehlen</button><a class="btn ghost" href="hilfe.html" target="_blank" rel="noopener">Hilfe</a><a class="btn ghost" href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a><a class="btn ghost" href="nutzungsbedingungen.html" target="_blank" rel="noopener">Nutzungsbedingungen</a><a class="btn ghost" href="impressum.html" target="_blank" rel="noopener">Impressum</a></div>
+        </details></div>
     </div>
   </section>
 </main>
 
 <nav class="bar" id="bar">
-  <a href="#jahr" data-v="jahr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="3" height="9"/><rect x="10.5" y="6" width="3" height="14"/><rect x="17" y="3" width="3" height="17"/></svg>Jahr</a>
+  <a href="#jahr" data-v="jahr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="3" height="9"/><rect x="10.5" y="6" width="3" height="14"/><rect x="17" y="3" width="3" height="17"/></svg>Übersicht</a>
   <a href="#erfassen" data-v="erfassen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Erfassen<i class="dot" data-dot></i></a>
   <a href="#solar" data-v="solar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Solar</a>
   <a href="#vergleich" data-v="vergleich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18"/><rect x="4" y="9" width="4" height="8"/><rect x="10" y="5" width="4" height="12"/><rect x="16" y="12" width="4" height="5"/><path d="M4 4l6 2 6-3 4 2"/></svg>Vergleich</a>
@@ -476,7 +473,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
   <p class="note lkl"><a href="hilfe.html" target="_blank" rel="noopener">Hilfe</a> · <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a> · <a href="impressum.html" target="_blank" rel="noopener">Impressum</a></p>
 </div></div>
 <div id="failScr" hidden><div class="lk"><div class="lkb"><b>kWh</b>Stromstand</div><h2>Daten gerade nicht lesbar</h2><p>Der Gerätespeicher antwortet nicht. Deine Daten werden nicht verändert.</p><p class="note">Tippe auf „Neu versuchen“. Hilft das nicht, schließe die App ganz und öffne sie neu oder starte das Gerät neu.</p><div class="actions"><button class="btn" id="failGo">Neu versuchen</button></div></div></div>
-<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Dialog"><div class="sheet" id="sheet" tabindex="-1"></div></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="camIn" accept="image/*" hidden><input type="file" id="aiFiles" accept="image/*" multiple hidden><input type="file" id="aiDocIn" accept="image/*,application/pdf" multiple hidden>
 
@@ -485,7 +482,7 @@ td.best{color:var(--pos);font-weight:700}td.worst{color:var(--neg)}
 const EMPTY_SEED={y:{},y2014:[],water:[]};
 let SEED = EMPTY_SEED;
 let LOCK = '2026-12';                 // ab hier frei erfassbar (wird aus den Daten berechnet)
-const APP_VERSION='1.6.0';
+const APP_VERSION='1.7.0';
 const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const MONL = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const C = {prod:'#F2B705',self:'#F26B21',feed:'#1B9AAA',grid:'#5B5FC7',net:'#9AA3A8',water:'#2E86DE'};
@@ -495,13 +492,15 @@ const pad = n => String(n).padStart(2,'0');
 const nf = (v,d=0) => v==null||isNaN(v) ? '–' : v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
 const kwh = v => nf(v, v!=null && Math.abs(v%1)>0.001 ? 1 : 0);
 const eur = v => v==null||isNaN(v) ? '–' : v.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
-const pnum = s => { if(s==null) return null; s=String(s).trim().replace(/\s/g,''); if(!s) return null; if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.'); const v=parseFloat(s); return isNaN(v)?null:v; };
+const pnum = s => { if(s==null) return null; s=String(s).trim().replace(/\s/g,''); if(!s) return null; if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.'); else if(/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,''); const v=parseFloat(s); return isNaN(v)?null:v; };
+// Strompreis: Versorger nennen Cent, die App rechnet in Euro. Ab 3 ist sicher Cent gemeint (32,5 → 0,325)
+const ppr = s => { const v=pnum(s); return v==null?null:v>=3&&v<=300?Math.round(v*1e4)/1e6:v; };
 const lastDay = (y,m) => new Date(y,m,0).getDate();
 
 /* ---------- Zustand ---------- */
 const KEY='stromstand-bojanic-v1';
 function defState(){return {v:1,updated:0,unlock:false,ai:null,legal:null,histSeeded:false,setupDone:false,cfg:{pv:true,water:true},start:null,
-  settings:{name:'',street:'',city:'',persons:4,email:'',supplier:'',customer:'',meterP:'',meterE:'',meterG:'',meterW:'',plant:''},
+  settings:{name:'',street:'',city:'',persons:2,email:'',supplier:'',customer:'',meterP:'',meterE:'',meterG:'',meterW:'',plant:''},
   tariffs:{},entries:{},edits:{},water:{},events:[]};}
 function normalize(o){
   const st=Object.assign(defState(),o); delete st.cloud; st.events=Array.isArray(st.events)?st.events:[];
@@ -525,6 +524,7 @@ function computeLock(st){
   if(st.start&&st.start.key) return nextKey(st.start.key);
   return nowKey();
 }
+const H14=y=>y===2014&&!!(SEED.y2014&&SEED.y2014.length);          // importiertes Teiljahr ohne Netzbezug
 const PV=()=>S.cfg.pv!==false, WATER=()=>S.cfg.water!==false;
 let S = normalize(defState());
 /* Speicher auf dem Gerät: IndexedDB (kein 5-MB-Limit wie localStorage) */
@@ -733,7 +733,7 @@ async function save(){
   if(!loadOk) return;                                   // nie speichern, bevor die vorhandenen Daten gelesen sind
   S.updated=Date.now(); let gdc=0; try{ if(GD.snap) gdc=gdTrack(); }catch(e){}
   try{ if(!IDB.db) await IDB.open(); if(LMETA&&!DK) throw new Error('locked');
-    await IDB.put('state',await sealState(JSON.parse(JSON.stringify(S)))); storeOk=true; setSync(true,LMETA?'verschlüsselt':'auf dem Gerät'); try{ if(S.setupDone) localStorage.setItem('ss_has','1'); }catch(e){} if(gdc) gdKick(); }
+    await IDB.put('state',await sealState(JSON.parse(JSON.stringify(S)))); storeOk=true; setSync(true,LMETA?'verschlüsselt':'auf dem Gerät'); try{ if(S.setupDone&&!S.demo) localStorage.setItem('ss_has','1'); }catch(e){} if(gdc) gdKick(); }
   catch(e){ storeOk=false; setSync(false,'nicht gespeichert'); toast('Speichern auf dem Gerät fehlgeschlagen – bitte Sicherung exportieren'); }
 }
 function setSync(ok,t){const el=$('#sync'); el.classList.toggle('ok',ok); el.querySelector('span').textContent=t;}
@@ -762,7 +762,7 @@ function readingAt(key){
   return null;
 }
 function prevKey(key){let y=+key.slice(0,4),m=+key.slice(5)-1; if(m<1){m=12;y--;} return y+'-'+pad(m);}
-function prevReadingAt(key,x){let k=prevKey(key); for(let i=0;i<36;i++){ if(k<'2014-06') return null; const r=readingAt(k); if(r&&r[x]!=null) return {v:r[x],key:k}; k=prevKey(k);} return null;}
+function prevReadingAt(key,x){let k=prevKey(key); for(let i=0;i<36;i++){ if(k<'2000-01') return null; const r=readingAt(k); if(r&&r[x]!=null) return {v:r[x],key:k}; k=prevKey(k);} return null;}
 function prevReading(key,x){const p=prevReadingAt(key,x); return p?p.v:null;}
 const endDate=k=>k+'-'+pad(lastDay(+k.slice(0,4),+k.slice(5)));
 function swapsBetween(meter,fromDate,toDate){return S.events.filter(e=>e.kind==='swap'&&e.meter===meter&&e.date>fromDate&&e.date<=toDate&&e.old!=null&&e.neu!=null).sort((a,b)=>a.date<b.date?-1:1);}
@@ -781,7 +781,7 @@ function monthRows(y){
   const rows=[];
   for(let m=1;m<=12;m++){
     const key=y+'-'+pad(m); let r=null,k=null,src=null;
-    if(y===2014){const h=SEED.y2014.find(a=>a[0]===m); if(h){k={prod:h[1],feed:h[3],grid:null};src='hist';}}
+    if(H14(y)){const h=SEED.y2014.find(a=>a[0]===m); if(h){k={prod:h[1],feed:h[3],grid:null};src='hist';}}
     else{
       const sy=SEED.y[y], h=sy&&sy.m[m-1];
       if(h){
@@ -798,7 +798,7 @@ function tariff(y){
   const sy=SEED.y[y]; const own=S.tariffs[y]||{};
   let base={price:null,tariff:null,prepaid:null,fee:0};
   if(sy) base={price:sy.price,tariff:sy.tariff,prepaid:sy.prepaid,fee:0};
-  else if(y>2014){const p=tariffAt(y-1,12); base={price:p.price,tariff:p.tariff,prepaid:null,fee:p.fee,inherited:true};}
+  else if(y>Math.min(2014,+LOCK.slice(0,4))){const p=tariffAt(y-1,12); base={price:p.price,tariff:p.tariff,prepaid:null,fee:p.fee,inherited:true};}
   const r=Object.assign({},base,Object.fromEntries(Object.entries(own).filter(([,v])=>v!=null))); if(own.price!=null) r.inherited=false; return r;
 }
 // Preisänderungen im Jahr: gelten ab dem 1. des Monats
@@ -819,6 +819,10 @@ function sumYear(y){
   s.selfRate=s.prod>0? s.self/s.prod:null;
   return s;
 }
+// Typische Verteilung eines Jahres in Prozent (Haushalt ohne PV, Netzbezug mit PV, Einspeisung). Nur solange kein volles Vorjahr vorliegt
+const TYP={g:[9.9,8.7,9,8,7.6,7.1,7.3,7.3,7.5,8.6,9.2,9.8],gp:[14,11.5,8.5,6,5,4.5,4.5,5,6.5,9.5,12,13],e:[2.5,4.5,8.5,11.5,13,13.5,13.5,12,9,6.5,3,2.5]};
+function typRest(s){ const ref=S.cfg.ref||{}, one=(f,P,r)=>{ let q=0; for(let i=s.cs;i<s.last;i++) q+=P[i]; const y=r>0?r:q>=12?s[f]/q*100:null; return y==null?null:P.map(p=>y*p/100); };
+  const g=one('grid',PV()?TYP.gp:TYP.g,ref.g), e=PV()?one('feed',TYP.e,ref.e):Array(12).fill(0); return g&&e?{g,e}:null; }
 function money(y,s){
   const t=tariff(y); if(!s.hasGrid||t.price==null) return null;
   const T=MON.map((_,i)=>tariffAt(y,i+1)), len=12-s.cs, cov=s.last-s.cs;    // cov = abgedeckte Monate (auch übersprungene)
@@ -828,8 +832,8 @@ function money(y,s){
   // Prognose bis Jahresende: nur die Monate nach der letzten Ablesung, verteilt wie im Vorjahr
   let proj=null, base={use,sell,n:cov,kind:s.done?'':'grob'};
   if(!s.done){ const p=sumYear(y-1);
-    if(p.full){ let g=s.grid, u=use, e=sell; const add=[]; for(let i=s.last;i<12;i++){ const k=p.rows[i].k||{}, a=k.grid||0; g+=a; u+=a*(T[i].price||0)+(T[i].fee||0)/12; e+=(k.feed||0)*(T[i].tariff||0); add.push({m:i+1,g:a}); }
-      proj={grid:g,bill:u-e,credit:prepaid!=null?prepaid-(u-e):null,add}; base={use:u,sell:e,n:len,kind:'prog'}; } }
+    const tr=p.full?null:typRest(s); if(p.full||tr){ let g=s.grid, u=use, e=sell; const add=[]; for(let i=s.last;i<12;i++){ const k=tr?{grid:tr.g[i],feed:tr.e[i]}:p.rows[i].k||{}, a=k.grid||0; g+=a; u+=a*(T[i].price||0)+(T[i].fee||0)/12; e+=(k.feed||0)*(T[i].tariff||0); add.push({m:i+1,g:a}); }
+      proj={grid:g,bill:u-e,credit:prepaid!=null?prepaid-(u-e):null,add,typ:!!tr}; base={use:u,sell:e,n:len,kind:tr?'typ':'prog'}; } }
   const need=proj?proj.bill/len:s.done?bill/len:null;
   return {t,sell,use,bill,prepaid,paid,cov,len,fee,credit,advPay:base.use/base.n,advCredit:base.sell/base.n,advKind:base.kind,proj,need};
 }
@@ -848,7 +852,7 @@ function estimateGaps(){ let n=0; Object.keys(S.entries).forEach(k=>{ if(S.entri
 const reEst=()=>{ if(Object.values(S.entries).some(e=>e.est)) estimateGaps(); };
 
 /* ---------- Diagramme (Canvas, für Bildschirm und PDF) ---------- */
-function niceMax(v){if(v<=0)return 1;const e=Math.pow(10,Math.floor(Math.log10(v)));const f=v/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;}
+function niceMax(v){if(v<=0)return 1;const e=Math.pow(10,Math.floor(Math.log10(v)));const f=v/e;return ([1,1.2,1.6,2,2.4,3,4,5,6,8].find(x=>f<=x*1.0001)||10)*e;}
 function drawChart(ctx,x0,y0,W,H,spec,o={}){
   const dark=o.dark, ink=dark?'#ECEEEF':'#16191B', mut=dark?'#9AA3A8':'#62696E', line=dark?'#2A3135':'#E3E4E0';
   const fs=o.fs||12, font=w=>`${w} ${fs}px -apple-system, system-ui, sans-serif`;
@@ -856,20 +860,23 @@ function drawChart(ctx,x0,y0,W,H,spec,o={}){
   // Legende
   ctx.font=font(600); let lx=x0, ly=y0+fs;
   ser.forEach(s=>{const w=ctx.measureText(s.name).width+fs*2.2; if(lx+w>x0+W){lx=x0;ly+=fs*1.6;} ctx.fillStyle=s.color; ctx.fillRect(lx,ly-fs*0.8,fs*0.9,fs*0.9); ctx.fillStyle=ink; ctx.fillText(s.name,lx+fs*1.2,ly); lx+=w;});
-  const top=ly+fs*1.1, padL=fs*3.4, padB=fs*2, ch=y0+H-top-padB, cw=W-padL;
-  if(ch<20) return;
   let max=0;
   for(let i=0;i<n;i++){ if(spec.mode==='stack'){let t=0;ser.forEach(s=>t+=Math.max(0,s.values[i]||0));max=Math.max(max,t);} else ser.forEach(s=>max=Math.max(max,s.values[i]||0)); }
   if(spec.max) max=spec.max; max=niceMax(max);
+  // Achsenbreite richtet sich nach der längsten Zahl, die Einheit steht an der obersten Linie
+  const ax=t=>{ const v=max*t/4, u=spec.unit||'kWh'; return spec.pct?Math.round(v*100)+' %':nf(v,max<8&&(max*2)%4?1:0)+(t===4?' '+u:''); }; ctx.font=font(500);
+  const top=ly+fs*1.3, padL=Math.max(...[0,1,2,3,4].map(t=>ctx.measureText(ax(t)).width))+fs*.7, padB=fs*2, ch=y0+H-top-padB, cw=W-padL;
+  if(ch<20) return;
   ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.font=font(500);
-  for(let t=0;t<=4;t++){const v=max*t/4, yy=top+ch-ch*t/4; ctx.strokeStyle=line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0+padL,yy); ctx.lineTo(x0+W,yy); ctx.stroke(); ctx.fillStyle=mut; ctx.fillText(spec.pct? Math.round(v*100)+' %' : nf(v,0), x0+padL-fs*0.4, yy);}
+  for(let t=0;t<=4;t++){const v=max*t/4, yy=top+ch-ch*t/4; ctx.strokeStyle=line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0+padL,yy); ctx.lineTo(x0+W,yy); ctx.stroke(); ctx.fillStyle=mut; ctx.fillText(ax(t), x0+padL-fs*0.4, yy);}
+  const bar=(x,y,w,h,r)=>{ if(h<=0) return; r=Math.min(r,w/2,h); if(r>.5&&ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x,y,w,h,[r,r,0,0]); ctx.fill(); } else ctx.fillRect(x,y,w,h); }, rr=fs*.28;
   const slot=cw/n, gap=slot*(n>14?0.18:0.28);
   ctx.textAlign='center'; ctx.textBaseline='top';
   const step = slot< fs*2.2 ? Math.ceil(fs*2.2/slot) : 1;
   for(let i=0;i<n;i++){
     const bx=x0+padL+i*slot+gap/2, bw=slot-gap;
-    if(spec.mode==='line'){} else if(spec.mode==='stack'){let acc=0; ser.forEach(s=>{const v=Math.max(0,s.values[i]||0); const h=ch*v/max; ctx.fillStyle=s.color; ctx.fillRect(bx,top+ch-acc-h,bw,h); acc+=h;});}
-    else {const k=ser.length, w=bw/k; ser.forEach((s,j)=>{const v=Math.max(0,s.values[i]||0); const h=ch*v/max; ctx.fillStyle=s.color; ctx.fillRect(bx+j*w,top+ch-h,w-(k>1?1:0),h);});}
+    if(spec.mode==='line'){} else if(spec.mode==='stack'){let acc=0; const lastS=ser.reduce((a,s,j)=>(s.values[i]||0)>0?j:a,-1); ser.forEach((s,j)=>{const v=Math.max(0,s.values[i]||0); const h=ch*v/max; ctx.fillStyle=s.color; bar(bx,top+ch-acc-h,bw,h,j===lastS?rr:0); acc+=h;});}
+    else {const k=ser.length, w=bw/k; ser.forEach((s,j)=>{const v=Math.max(0,s.values[i]||0); const h=ch*v/max; ctx.fillStyle=s.color; bar(bx+j*w,top+ch-h,w-(k>1?1:0),h,rr);});}
     if(i%step===0){ctx.fillStyle=mut; ctx.fillText(L[i],bx+bw/2,top+ch+fs*0.5);}
   }
   if(spec.mode==='line'){
@@ -910,28 +917,28 @@ document.addEventListener('keydown',e=>{ const c=e.target; if(!c.matches||!c.mat
   if(e.key==='Escape') pickTip(c,null); else { const n=tipOn===c&&c._sel!=null?c._sel+(e.key==='ArrowRight'?1:-1):0; if(n>=0&&n<G.n) pickTip(c,n); } });
 function moneySpecs(y,s){
   const m=money(y,s), out=[]; if(!m) return out; const T=MON.map((_,i)=>tariffAt(y,i+1)), v=(f,tf)=>s.rows.map((r,i)=>r.k&&r.k[f]!=null?Math.round(r.k[f]*(T[i][tf]||0)*100)/100:null);
-  out.push({title:'Kosten je Monat',sub:PV()?'Netzbezug × Preis und Erlös aus dem Verkauf, ohne Grundpreis':'Netzbezug × Preis, ohne Grundpreis',labels:MON,full:MONL,unit:'€',mode:'group',series:[{name:'Kosten Netzbezug',color:C.grid,values:v('grid','price')},...(PV()?[{name:'Erlös Verkauf',color:C.feed,values:v('feed','tariff')}]:[])]});
+  out.push({title:'Kosten je Monat',s:'Kosten',sub:PV()?'Netzbezug × Preis und Erlös aus dem Verkauf, ohne Grundpreis':'Netzbezug × Preis, ohne Grundpreis',labels:MON,full:MONL,unit:'€',mode:'group',series:[{name:'Kosten Netzbezug',color:C.grid,values:v('grid','price')},...(PV()?[{name:'Erlös Verkauf',color:C.feed,values:v('feed','tariff')}]:[])]});
   let a=0, b=0; const p=sumYear(y-1), cur=s.rows.map(r=>r.m>s.last?null:r.k&&r.k.grid!=null?(a+=r.k.grid):null), se=[];
   if(p.hasGrid) se.push({name:String(y-1),color:'#B7BCC0',values:p.rows.map(r=>r.k&&r.k.grid!=null?(b+=r.k.grid):null)});
   if(m.proj){ let g=s.grid; const q=Array(12).fill(null); q[s.last-1]=g; m.proj.add.forEach(x=>{ g+=x.g; q[x.m-1]=g; }); se.push({name:'Prognose',color:C.self,dash:true,values:q}); }
   se.push({name:String(y),color:C.grid,values:cur});
-  out.push({title:'Netzbezug aufgelaufen',sub:'Summe seit Januar'+(m.proj?', gestrichelt: Prognose bis Jahresende':''),labels:MON,full:MONL,mode:'line',series:se});
+  out.push({title:'Netzbezug aufgelaufen',s:'Aufgelaufen',sub:'Summe seit Januar'+(m.proj?', gestrichelt: Prognose bis Jahresende':''),labels:MON,full:MONL,mode:'line',series:se});
   return out;
 }
 function yearSpecs(y,s){
   const L=MON, v=f=>s.rows.map(r=>r.k?r.k[f]:null);
   const out=[];
-  if(!PV()){ out.push({title:'Netzbezug je Monat',sub:'Stromverbrauch aus dem Netz in kWh',labels:L,full:MONL,mode:'group',series:[{name:'Netzbezug',color:C.grid,values:v('grid')}]});
-    const p=sumYear(y-1); if(p.hasGrid) out.push({title:'Netzbezug '+(y-1)+' vs. '+y,sub:'Monatlicher Verbrauch im Vorjahresvergleich',labels:L,full:MONL,mode:'group',series:[{name:String(y-1),color:'#B7BCC0',values:p.rows.map(r=>r.k?r.k.grid:null)},{name:String(y),color:C.grid,values:v('grid')}]});
+  if(!PV()){ out.push({title:'Netzbezug je Monat',s:'Verbrauch',sub:'Stromverbrauch aus dem Netz',labels:L,full:MONL,mode:'group',series:[{name:'Netzbezug',color:C.grid,values:v('grid')}]});
+    const p=sumYear(y-1); if(p.hasGrid) out.push({title:'Netzbezug '+(y-1)+' und '+y,s:'Vorjahr',sub:'Monatlicher Verbrauch im Vorjahresvergleich',labels:L,full:MONL,mode:'group',series:[{name:String(y-1),color:'#B7BCC0',values:p.rows.map(r=>r.k?r.k.grid:null)},{name:String(y),color:C.grid,values:v('grid')}]});
     return out; }
-  if(s.hasGrid) out.push({title:'Eigenstrom zum Verbrauch',sub:'Gesamtverbrauch = Eigenstrom + Netzbezug',labels:L,full:MONL,mode:'stack',series:[{name:'Eigenstrom',color:C.self,values:v('self')},{name:'Netzbezug',color:C.grid,values:v('grid')}]});
-  out.push({title:'Anlagenleistung',sub:'Erzeugung je Monat: selbst genutzt + eingespeist',labels:L,full:MONL,mode:'stack',series:[{name:'Eigenstrom',color:C.self,values:v('self')},{name:'Eingespeist (Verkauf)',color:C.feed,values:v('feed')}]});
-  if(s.hasGrid) out.push({title:'Verbrauch & produzierter Strom',sub:'Netzbezug, Erzeugung und Verkauf im Vergleich',labels:L,full:MONL,mode:'group',series:[{name:'Netzbezug',color:C.grid,values:v('grid')},{name:'Produziert',color:C.prod,values:v('prod')},{name:'Verkauft',color:C.feed,values:v('feed')}]});
-  if(s.hasGrid){const p=sumYear(y-1); if(p.hasGrid) out.push({title:'Netzbezug '+(y-1)+' vs. '+y,sub:'Monatlicher Verbrauch im Vorjahresvergleich',labels:L,full:MONL,mode:'group',series:[{name:String(y-1),color:'#B7BCC0',values:p.rows.map(r=>r.k?r.k.grid:null)},{name:String(y),color:C.grid,values:v('grid')}]});}
+  if(s.hasGrid) out.push({title:'Dein Stromverbrauch',s:'Verbrauch',sub:'Eigener Solarstrom und Strom aus dem Netz',labels:L,full:MONL,mode:'stack',series:[{name:'Eigenstrom',color:C.self,values:v('self')},{name:'Netzbezug',color:C.grid,values:v('grid')}]});
+  out.push({title:'Anlagenleistung',s:'Solaranlage',sub:'Erzeugung je Monat: selbst genutzt + eingespeist',labels:L,full:MONL,mode:'stack',series:[{name:'Eigenstrom',color:C.self,values:v('self')},{name:'Eingespeist (Verkauf)',color:C.feed,values:v('feed')}]});
+  if(s.hasGrid) out.push({title:'Verbrauch & produzierter Strom',s:'Alles',sub:'Netzbezug, Erzeugung und Verkauf im Vergleich',labels:L,full:MONL,mode:'group',series:[{name:'Netzbezug',color:C.grid,values:v('grid')},{name:'Produziert',color:C.prod,values:v('prod')},{name:'Verkauft',color:C.feed,values:v('feed')}]});
+  if(s.hasGrid){const p=sumYear(y-1); if(p.hasGrid) out.push({title:'Netzbezug '+(y-1)+' und '+y,s:'Vorjahr',sub:'Monatlicher Verbrauch im Vorjahresvergleich',labels:L,full:MONL,mode:'group',series:[{name:String(y-1),color:'#B7BCC0',values:p.rows.map(r=>r.k?r.k.grid:null)},{name:String(y),color:C.grid,values:v('grid')}]});}
   return out;
 }
 function solarSpecs(){
-  const ys=years().filter(y=>y>=2015), ss=ys.map(sumYear).map((s,i)=>({...s,y:ys[i]})).filter(s=>s.n>0);
+  const ys=years().filter(y=>!H14(y)), ss=ys.map(sumYear).map((s,i)=>({...s,y:ys[i]})).filter(s=>s.n>0);
   return {ss,
     yearly:{labels:ss.map(s=>String(s.y).slice(2)).map(x=>"'"+x),mode:'stack',series:[{name:'Eigenstrom',color:C.self,values:ss.map(s=>s.self)},{name:'Eingespeist',color:C.feed,values:ss.map(s=>s.feed)}]},
     quote:{labels:ss.map(s=>"'"+String(s.y).slice(2)),mode:'line',pct:true,max:1,series:[{name:'Autarkie',color:C.self,values:ss.map(s=>s.autarky)},{name:'Eigenverbrauchsquote',color:C.feed,values:ss.map(s=>s.selfRate)}]}};
@@ -954,58 +961,68 @@ function lastMonthCard(y){
   $('#lastCard').innerHTML=`<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${MONL[L.m-1]} ${y}</h2><span class="muted" style="font-size:14px">${gapN>1?`<b style="color:var(--neg)">enthält ${gapN} Monate</b> · kWh`:'letzter Monat · kWh · Vergleich Vorjahresmonat'}</span></div>
     <div style="display:grid;grid-template-columns:repeat(${PV()?4:2},minmax(0,1fr));gap:8px;margin-top:10px">${it('grid','Netzbezug','var(--grid)',true)}${PV()?it('prod','Produziert','#C99700')+it('self','Eigenstrom','var(--self)')+it('feed','Verkauft','var(--feed)'):`<div><span class="muted" style="font-size:13px">Kosten</span><b class="num" style="display:block;font-size:24px">${tariffAt(y,L.m).price!=null?eur(L.k.grid*tariffAt(y,L.m).price):'–'}</b></div>`}</div></div>`;
 }
+let chSel='Verbrauch';
 function renderYear(){
   const y=curYear, s=sumYear(y), m=money(y,s);
   lastMonthCard(y);
-  $('#yTitle').textContent= y===2014&&SEED.y2014.length ? 'Solar 2014 (Start der Anlage)' : (PV()?'Strom & Solar ':'Strom ')+y;
+  $('#yTitle').textContent= H14(y) ? 'Solar 2014 (Start der Anlage)' : (PV()?'Strom & Solar ':'Strom ')+y;
   $('#ySub').textContent = s.n ? `${s.n} von 12 Monaten erfasst · zuletzt Stand ${lastDay(y,s.last)}.${pad(s.last)}.${y}` : 'Für dieses Jahr gibt es noch keine Zählerstände.';
   const k=(c,l,v,d)=>`<div class="kpi" style="--c:${c}"><div class="l">${l}</div><div class="v num">${v}<small>kWh</small></div><div class="d">${d||'&nbsp;'}</div></div>`;
-  const prev=sumYear(y-1); const cmp=(a,b)=>b&&prev.n===12&&s.n===12? (a>=b?'+':'')+nf((a-b)/b*100,0)+' % zum Vorjahr':'';
+  const prev=sumYear(y-1); const same=s.n&&!s.cs&&s.rows.every((r,i)=>!r.k||(prev.rows[i].k&&prev.rows[i].k.grid!=null))&&s.rows.slice(0,s.last).every(r=>r.k), cmp=(f,extra)=>{ if(!same) return extra||''; const b=s.rows.reduce((q,r,i)=>q+(r.k?prev.rows[i].k[f]||0:0),0); if(!b) return extra||''; const d=(s[f]-b)/b*100; return `<span class="${(f==='grid'?d>0:d<0)?'up':'down'}">${d>=0?'+':''}${nf(d,0)} %</span> zu ${y-1}${s.done?'':', gleiche Monate'}`; };
   $('#kpis').innerHTML = !s.n ? '' : !PV() ? [
-    k(C.grid,'Netzbezug (Verbrauch)',kwh(s.hasGrid?s.grid:null),cmp(s.grid,prev.grid)),
+    k(C.grid,'Netzbezug',kwh(s.hasGrid?s.grid:null),cmp('grid')),
     k(C.grid,'Ø pro Monat',kwh(s.n?Math.round(s.grid/s.n):null),s.n+' Monate erfasst'),
     `<div class="kpi" style="--c:#1E2326"><div class="l">Kosten bisher</div><div class="v num">${m?eur(m.use):'–'}</div><div class="d">${m?nf(m.t.price,4)+' €/kWh':'Tarif fehlt'}</div></div>`,
     k('#9AA3A8','Vorjahr gesamt',kwh(prev.hasGrid?prev.grid:null),prev.n?prev.n+' Monate':'')].join('') : [
-    k(C.grid,'Netzbezug (Verbrauch)',kwh(s.hasGrid?s.grid:null),cmp(s.grid,prev.grid)),
-    k(C.prod,'Produziert',kwh(s.prod),cmp(s.prod,prev.prod)),
+    k(C.grid,'Netzbezug',kwh(s.hasGrid?s.grid:null),cmp('grid')),
+    k(C.prod,'Produziert',kwh(s.prod),cmp('prod')),
     k(C.self,'Eigenstrom genutzt',kwh(s.self),s.selfRate!=null?nf(s.selfRate*100,0)+' % der Erzeugung':''),
-    k(C.feed,'Verkauft (eingespeist)',kwh(s.feed),s.autarky!=null?'Autarkie '+nf(s.autarky*100,0)+' %':'')].join('');
+    k(C.feed,'Verkauft',kwh(s.feed),s.autarky!=null?'Autarkie '+nf(s.autarky*100,0)+' %':'')].join('');
   // Geld
   if(m){
     const ok=m.credit==null?null:m.credit>=0;
+    const M0=m.prepaid!=null?m.prepaid/m.len:null, end=m.proj?m.proj.credit:s.done?m.credit:null, pass=m.need!=null?Math.max(0,Math.ceil(m.need)):null, tol=Math.max(30,Math.abs(m.need||0)*.6);
+    let vd=''; if(end!=null&&M0!=null&&pass!=null){ const E='etwa '+nf(Math.round(Math.abs(end)))+' €', n=s.done?'':' voraussichtlich', tip=` Passender Abschlag: ${pass} € statt ${nf(M0)} € im Monat.`;
+      vd=Math.abs(end)<=tol?['#5BE39A',`✅ Dein Abschlag ${s.done?'hat gepasst':'passt'}.${Math.abs(end)>=5?` Am Jahresende${s.done?' blieben':' bleiben'+n} ${E} ${end>=0?'Guthaben':'zu zahlen'}.`:''}`]:end<0?['#FF7A7F',`⚠ Zum Jahresende ${s.done?'fehlten':'fehlen'+n} ${E}.${tip}`]:['#FFC21A',`💡 Du ${s.done?'hast':'zahlst'+n} ${E} zu viel${s.done?' gezahlt':''}.${tip}`]; }
     $('#moneyBox').innerHTML=`<div class="money">
-      <div class="hero"><div><div class="s" style="color:#AEB6BA">${m.credit==null?'Rechnung bisher':(ok?'Guthaben':'Restschuld')+(s.done?'':' bisher')}</div>
+      <div class="hero"><div><div class="s" style="color:#AEB6BA">${m.credit==null?'Stromkosten bisher':(ok?'Guthaben':'Nachzahlung')+(s.done?'':' bisher')}</div>
       <div class="big num" style="color:${m.credit==null?'#fff':ok?'#5BE39A':'#FF7A7F'}">${eur(m.credit==null?m.bill:Math.abs(m.credit))}</div></div>
       <span class="tag" style="background:#2A3236;color:#C3CACD">${!s.done?'Stand '+MON[s.last-1]+' '+y:'Jahresabrechnung'}</span></div>
+      ${vd?`<div class="verdict" style="--vc:${vd[0]}">${vd[1]}</div>`:''}
       <div class="rows">
-        <span class="s">Verbrauch/Geld (${kwh(s.grid)} kWh × ${priceTxt(y,'price')}${m.fee?` + ${eur(m.fee)} Grundpreis`:''})</span><span>${eur(m.use)}</span>
-        ${PV()?`<span class="s">Verkauf/Geld (${kwh(s.feed)} kWh × ${priceTxt(y,'tariff')})</span><span>− ${eur(m.sell)}</span>`:''}
-        <span>Rechnung</span><span>${eur(m.bill)}</span>
-        <span class="s">Vorausgezahlt${m.prepaid!=null&&!s.done?` (${m.cov} von ${m.len} Monaten)`:''}</span><span>${m.prepaid==null?'<a href="#einstellungen" style="color:var(--sun)">eintragen</a>':eur(m.paid)}</span>
+        <span class="s">Netzbezug (${kwh(s.grid)} kWh × ${priceTxt(y,'price')}${m.fee?` + ${eur(m.fee)} Grundpreis`:''})</span><span>${eur(m.use)}</span>
+        ${PV()?`<span class="s">Einspeisung (${kwh(s.feed)} kWh × ${priceTxt(y,'tariff')})</span><span>− ${eur(m.sell)}</span>`:''}
+        ${PV()?`<span>Kosten nach Einspeisung</span><span>${eur(m.bill)}</span>`:''}
+        <span class="s">Abschläge gezahlt${m.prepaid!=null&&!s.done?` (${m.cov} von ${m.len} Monaten)`:''}</span><span>${m.prepaid==null?'<a href="#einstellungen" style="color:var(--sun);display:inline-block;padding:8px 0">eintragen</a>':eur(m.paid)}</span>
       </div>
-      <div class="adv"><div><span>Voraus Zahlung ${y+1}</span><b>${eur(m.advPay)}</b><span>pro Monat</span></div>${PV()?`<div><span>Voraus Guthaben ${y+1}</span><b>${eur(m.advCredit)}</b><span>pro Monat (Verkauf)</span></div>`:`<div><span>Abschlag ${y} lt. Vorauszahlung</span><b>${m.prepaid!=null?eur(m.prepaid/m.len):'–'}</b><span>pro Monat</span></div>`}</div>
-      ${m.advKind==='grob'?`<p class="note">„Voraus“ ist nur grob aus ${m.cov} Monat${m.cov>1?'en':''} hochgerechnet. Genauer wird es, sobald ein volles Vorjahr vorliegt.</p>`:m.advKind==='prog'?'<p class="note">„Voraus“ enthält die Prognose bis Jahresende.</p>':''}
-      ${m.need!=null&&m.prepaid!=null&&Math.abs(m.need-m.prepaid/m.len)>=5?`<p class="note" style="color:var(--sun)">💡 Passender Abschlag laut ${s.done?'Abrechnung':'Prognose'}: etwa ${nf(Math.max(0,Math.ceil(m.need)))} € statt ${nf(m.prepaid/m.len)} € im Monat.</p>`:''}
-      ${m.proj?`<p class="note">Prognose zum 31.12. (Rest wie Vorjahr): Netzbezug ≈ ${kwh(Math.round(m.proj.grid))} kWh, Rechnung ≈ ${eur(m.proj.bill)}${m.proj.credit!=null?`, ${m.proj.credit>=0?'Guthaben':'Restschuld'} ≈ ${eur(Math.abs(m.proj.credit))}`:''}.</p>`:''}
-      ${m.t.inherited?`<p class="note">Tarif vom Vorjahr übernommen – in den Einstellungen anpassen.</p>`:''}
+      <details class="fold" style="margin-top:6px"><summary><b>Prognose und Richtwerte ${y+1}</b></summary>
+      <div class="adv" style="margin-top:0"><div><span>Stromkosten ${y+1}</span><b>${eur(m.advPay)}</b><span>pro Monat</span></div>${PV()?`<div><span>Einspeisung ${y+1}</span><b>${eur(m.advCredit)}</b><span>pro Monat Gutschrift</span></div>`:`<div><span>Abschlag ${y}</span><b>${M0!=null?eur(M0):'–'}</b><span>pro Monat</span></div>`}</div>
+      ${m.proj?`<p class="note">Zum 31.12. voraussichtlich: Netzbezug ${kwh(Math.round(m.proj.grid))} kWh, Kosten ${eur(m.proj.bill)}${m.proj.credit!=null?`, ${m.proj.credit>=0?'Guthaben':'Nachzahlung'} ${eur(Math.abs(m.proj.credit))}`:''}. ${m.proj.typ?'Grundlage ist ein typischer Jahresverlauf, weil noch kein volles Vorjahr vorliegt.':'Die restlichen Monate sind wie im Vorjahr gerechnet.'}</p>`:''}
+      ${m.advKind==='grob'?`<p class="note">Nur grob aus ${m.cov} Monat${m.cov>1?'en':''} hochgerechnet. Trage unter Optionen → Zähler den Jahresverbrauch deiner letzten Rechnung ein, dann wird es genauer.</p>`:''}
+      ${PV()?'<p class="note">Manche Versorger rechnen Strombezug und Einspeisung getrennt ab. Dann gilt für den Abschlag nur die Zeile Netzbezug.</p>':''}</details>
+      ${m.t.inherited?`<p class="note">Preis vom Vorjahr übernommen. Unter Optionen anpassen, falls er sich geändert hat.</p>`:''}
     </div>`;
-  } else $('#moneyBox').innerHTML = y===2014?'<div class="card"><p class="muted" style="margin:0">2014 wurde nur die Erzeugung der neuen Anlage (Aug.–Dez.) erfasst – Netzbezug und Abrechnung beginnen 2015.</p></div>':'';
+  } else $('#moneyBox').innerHTML = H14(y)?'<div class="card"><p class="muted" style="margin:0">2014 wurde nur die Erzeugung der neuen Anlage (Aug.–Dez.) erfasst – Netzbezug und Abrechnung beginnen 2015.</p></div>':'';
   // Diagramme
   const sp=s.n?[...yearSpecs(y,s),...moneySpecs(y,s)]:[];
+  // Handy: ein Diagramm mit Auswahl, größere Geräte zeigen alle
+  const small=innerWidth<700&&sp.length>1; if(!sp.some(c=>c.s===chSel)) chSel=sp[0]&&sp[0].s;
+  if(small) sp.splice(0,sp.length,sp.find(c=>c.s===chSel)); const allS=s.n?[...yearSpecs(y,s),...moneySpecs(y,s)].map(c=>c.s):[];
+  $('#chTabs').innerHTML=small?allS.map(t=>`<button data-ch="${t}" class="${t===chSel?'on':''}" aria-pressed="${t===chSel}">${t}</button>`).join(''):'';
   $('#charts').innerHTML=sp.map((c,i)=>`<div class="card ch"><h3>${esc(c.title)}</h3><p>${esc(c.sub)}</p><div class="fig"><canvas id="yc${i}"></canvas></div></div>`).join('');
   sp.forEach((c,i)=>chartOn(document.getElementById('yc'+i),c));
   // Tabelle
   const pv=PV();
-  const head=!pv?`<tr><th>Monat</th><th class="n">Zählerstand</th><th class="n">Verbrauch kWh</th><th class="n">Kosten</th></tr>`:`<tr><th>Monat</th><th class="n">Zähler PV</th><th class="n">Zähler Verkauf</th><th class="n">Zähler Bezug</th><th class="n">Produziert</th><th class="n">Eigenstrom</th><th class="n">Verkauft</th><th class="n">Verbrauch</th><th class="n">Diff. abz. Eigenstrom</th></tr>`;
+  const head=!pv?`<tr><th>Monat</th><th class="n">Zählerstand</th><th class="n">Verbrauch kWh</th><th class="n">Kosten</th></tr>`:`<tr><th>Monat</th><th class="n">Zähler PV</th><th class="n">Zähler Verkauf</th><th class="n">Zähler Bezug</th><th class="n">Produziert</th><th class="n">Eigenstrom</th><th class="n">Verkauft</th><th class="n">Verbrauch</th><th class="n">Bezug − Verkauf</th></tr>`;
   const body=s.rows.map(r=>{
     const ed=r.key>=(Object.keys(SEED.y).length?'2015-01':LOCK)&&editable(r.key);
     const swN=S.events.filter(e=>e.kind==='swap'&&e.meter!=='w'&&e.date.slice(0,7)===r.key).length;
-    const tag=(r.src==='est'?'<span class="badge" style="background:var(--line);color:var(--ink)">geschätzt</span>':r.src==='entry'?'<span class="badge">neu</span>':r.src==='edit'?'<span class="badge">korr.</span>':'')+(swN?'<span class="badge" style="background:#1E2326;color:#fff">Wechsel</span>':'');
+    const tag=(r.src==='est'?'<span class="badge" style="background:var(--line);color:var(--ink)">geschätzt</span>':r.src==='entry'&&Object.keys(SEED.y).length?'<span class="badge">neu</span>':r.src==='edit'?'<span class="badge">korr.</span>':'')+(swN?'<span class="badge" style="background:#1E2326;color:#fff">Wechsel</span>':'');
     const R=r.r||{}, K=r.k||{};
     if(!pv){const pr=tariffAt(y,r.m).price; return `<tr class="${ed?'click':''}" data-key="${r.key}"><td>${lastDay(y,r.m)}.${pad(r.m)}.${tag}${PHOTOS.has(r.key+'_g')?' 📷':''}</td><td class="n">${kwh(R.g)}</td><td class="n">${kwh(K.grid)}</td><td class="n">${K.grid!=null&&pr!=null?eur(K.grid*pr):'–'}</td></tr>`;}
     return `<tr class="${ed?'click':''}" data-key="${r.key}"><td>${lastDay(y,r.m)}.${pad(r.m)}.${tag}${[...'peg'].some(x=>PHOTOS.has(r.key+'_'+x))?' 📷':''}</td><td class="n">${kwh(R.p)}</td><td class="n">${kwh(R.e)}</td><td class="n">${kwh(R.g)}</td><td class="n">${kwh(K.prod)}</td><td class="n">${kwh(K.self)}</td><td class="n">${kwh(K.feed)}</td><td class="n">${kwh(K.grid)}</td><td class="n">${kwh(K.net)}</td></tr>`;}).join('');
   $('#mTable').innerHTML=!pv? head+body+`<tr class="sum"><td>Summe</td><td></td><td class="n">${kwh(s.hasGrid?s.grid:null)}</td><td class="n">${m?eur(m.use):'–'}</td></tr>` : head+body+`<tr class="sum"><td>Summe</td><td></td><td></td><td></td><td class="n">${kwh(s.prod)}</td><td class="n">${kwh(s.self)}</td><td class="n">${kwh(s.feed)}</td><td class="n">${s.hasGrid?kwh(s.grid):'–'}</td><td class="n">${s.hasGrid?kwh(s.net):'–'}</td></tr>`;
-  $('#mNote').textContent = 'Alle Werte in kWh. '+(S.unlock?'Tippe auf einen Monat, um ihn zu bearbeiten.':`Werte ab ${MONL[+LOCK.slice(5)-1]} ${LOCK.slice(0,4)} kannst du antippen und bearbeiten; importierte ältere Werte sind geschützt (in den Optionen freischaltbar).`);
+  $('#mNote').textContent = 'Alle Werte in kWh. '+(S.unlock?'Tippe auf einen Monat, um ihn zu bearbeiten.':`Werte ab ${MONL[+LOCK.slice(5)-1]} ${LOCK.slice(0,4)} kannst du antippen und bearbeiten.${Object.keys(SEED.y).length?' Importierte ältere Werte sind geschützt (in den Optionen freischaltbar).':''}`);
 }
 
 /* Erfassen */
@@ -1026,8 +1043,8 @@ function renderEntry(key){
   const en=S.entries[eKey]||{};
   $('#meters').innerHTML=AM().map(M=>{const pr=prevReadingAt(eKey,M.x), prev=pr?pr.v:null; const sws=pr?swapsBetween(M.x,endDate(pr.key),endDate(eKey)):[];
     return `<div class="meter" style="--c:${M.c}"><div class="mh"><b>${M.name}${S.settings[MKEY[M.x]]?` <span style="font-weight:500;color:#9AA4A9;font-size:14px">Nr. ${esc(S.settings[MKEY[M.x]])}</span>`:''}</b><i>${M.tag}</i></div>
-    <div class="roll"><input class="num" id="in-${M.x}" inputmode="decimal" placeholder="${prev!=null?nf(prev,prev%1?1:0):'Zählerstand'}" value="${en[M.x]!=null?String(en[M.x]).replace('.',','):''}" aria-label="${M.name} Zählerstand"><span>kWh</span></div>
-    <div class="info"><span>Vormonat: ${prev!=null?kwh(prev):'–'}</span><span>Monat: <span class="delta" id="d-${M.x}">–</span></span></div>
+    <div class="roll"><input class="num" id="in-${M.x}" inputmode="decimal" placeholder="Neuer Stand" value="${en[M.x]!=null?String(en[M.x]).replace('.',','):''}" aria-label="${M.name} Zählerstand"><span>kWh</span></div>
+    <div class="info"><span>Letzter Stand${pr?' '+fmtD(endDate(pr.key)):''}: ${prev!=null?kwh(prev):'–'}</span><span>Monat: <span class="delta" id="d-${M.x}">–</span></span></div>
     <div class="camrow"><button class="btn" type="button" data-cam="${M.x}">📷 Foto &amp; ablesen</button><img class="thumb" alt="Zählerfoto" data-view="${eKey}_${M.x}" hidden></div>
     ${sws.map(e=>`<div class="info" style="color:var(--sun)">↻ Zählerwechsel am ${fmtD(e.date)}: alter Zähler bis ${kwh(e.old)}, neuer Zähler ab ${kwh(e.neu)} – Monat = (${kwh(e.old)} − ${kwh(prev)}) + (Stand − ${kwh(e.neu)})</div>`).join('')}</div>`;}).join('');
   $('#eNote').value=en.note||''; $('#aiAllB').hidden=!aiOn();
@@ -1048,13 +1065,14 @@ function updatePreview(){
   const y=+eKey.slice(0,4);
   const self=k.prod!=null&&k.feed!=null?k.prod-k.feed:null;
   const t=tariffAt(y,+eKey.slice(5));
+  if(Object.values(k).every(v=>v==null)){ $('#ePreview').innerHTML='<p class="muted" style="margin:0">Sobald du einen Stand eintippst, siehst du hier Verbrauch und Kosten des Monats.</p>'; return; }
   $('#ePreview').innerHTML=`<h2>${MONL[+eKey.slice(5)-1]} ${y}</h2>
     <div class="rows" style="grid-template-columns:minmax(0,1fr) auto">
     ${PV()?`<span>Produziert</span><span class="num">${kwh(k.prod)} kWh</span>
     <span>Eigenstrom genutzt</span><span class="num">${kwh(self)} kWh</span>
     <span>Verkauft</span><span class="num">${kwh(k.feed)} kWh</span>`:''}
     <span>Verbrauch (Netz)</span><span class="num">${kwh(k.grid)} kWh</span>
-    ${PV()?`<span>Differenz abz. Eigenstrom</span><span class="num">${kwh(k.grid!=null&&k.feed!=null?k.grid-k.feed:null)} kWh</span>`:''}
+    ${PV()?`<span>Netzbezug minus Verkauf</span><span class="num">${kwh(k.grid!=null&&k.feed!=null?k.grid-k.feed:null)} kWh</span>`:''}
     <span class="muted">Kosten Netzbezug</span><span class="num">${k.grid!=null&&t.price!=null?eur(k.grid*t.price):'–'}</span>
     ${PV()?`<span class="muted">Erlös Einspeisung</span><span class="num">${k.feed!=null&&t.tariff!=null?eur(k.feed*t.tariff):'–'}</span>`:''}</div>
     ${plausi(eKey,k).map(t=>`<p class="note" style="color:var(--neg);font-weight:600">⚠ ${t}</p>`).join('')}
@@ -1096,14 +1114,16 @@ async function shrink(file){
 }
 function otsu(hist,total){let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,t=127;for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=total-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;t=i;}}return t;}
 // Ausschnitt -> Graustufen -> Schwellwert -> dunkle Ziffern auf hellem Grund
-function prepCrop(src,r,bias){
+function prepCrop(src,r,bias,clean){
   const H=120, sc=H/r.h, w=Math.min(1800,Math.round(r.w*sc)), c=document.createElement('canvas'); c.width=w+40; c.height=H+40;
   const x=c.getContext('2d',{willReadFrequently:true}); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(src,r.x,r.y,r.w,r.h,20,20,w,H);
   const d=x.getImageData(20,20,w,H), p=d.data, hist=new Array(256).fill(0), g=new Uint8Array(w*H);
   for(let i=0;i<w*H;i++){const v=Math.round(.299*p[i*4]+.587*p[i*4+1]+.114*p[i*4+2]); g[i]=v; hist[v]++;}
   const t=otsu(hist,w*H)*bias; let dark=0; for(let i=0;i<g.length;i++) if(g[i]<=t) dark++;
   const inv=dark>g.length/2;
-  for(let i=0;i<g.length;i++){let v=g[i]<=t?0:255; if(inv)v=255-v; p[i*4]=p[i*4+1]=p[i*4+2]=v; p[i*4+3]=255;}
+  const B=new Uint8Array(w*H); for(let i=0;i<g.length;i++) B[i]=(g[i]<=t)!==inv?1:0;
+  if(clean){ const q=[]; for(let i=0;i<w;i++) q.push(i,(H-1)*w+i); for(let y=0;y<H;y++) q.push(y*w,y*w+w-1); while(q.length){ const i=q.pop(); if(!B[i]) continue; B[i]=0; const a=i%w; if(a) q.push(i-1); if(a<w-1) q.push(i+1); if(i>=w) q.push(i-w); if(i<w*(H-1)) q.push(i+w); } }
+  for(let i=0;i<g.length;i++){const v=B[i]?0:255; p[i*4]=p[i*4+1]=p[i*4+2]=v; p[i*4+3]=255;}
   x.putImageData(d,20,20); return c;
 }
 function parseDigits(text){const parts=(text||'').replace(/[^0-9]/g,' ').trim().split(/\s+/).filter(Boolean); if(!parts.length) return ''; return parts.join('').length<=12?parts.join(''):parts.sort((a,b)=>b.length-a.length)[0];}
@@ -1149,7 +1169,7 @@ async function runOcr(x){
   try{
     const w=await getOcr(m=>{bar.style.width=Math.round(5+m.progress*60)+'%'; if(m.status) msg.textContent=m.status.includes('load')?'Erkennung wird geladen (beim ersten Mal ca. 7 MB) …':'Erkenne Ziffern …';});
     msg.textContent='Erkenne Ziffern …'; const res=[];
-    for(const bias of [1,0.85,1.15]){ const c=prepCrop(camImg,camRect,bias); const {data}=await w.recognize(c); const d=parseDigits(data.text); if(d) res.push({d,c:data.confidence||0}); bar.style.width=Math.min(100,parseFloat(bar.style.width)+12)+'%'; }
+    for(const [bias,clean] of [[1,1],[1,0],[0.85,1],[1.15,1],[0.85,0]]){ const c=prepCrop(camImg,camRect,bias,clean); const {data}=await w.recognize(c); const d=parseDigits(data.text); if(d) res.push({d,c:data.confidence||0}); bar.style.width=Math.min(100,parseFloat(bar.style.width)+12)+'%'; }
     bar.style.width='100%';
     const uniq=[]; res.sort((a,b)=>b.c-a.c||b.d.length-a.d.length).forEach(r=>{if(!uniq.some(u=>u.d===r.d)) uniq.push(r);});
     if(!uniq.length){msg.textContent='Keine Ziffern erkannt. Rahmen enger um das Zählwerk ziehen und erneut versuchen – oder die Zahl einfach eintippen.'; return;}
@@ -1398,7 +1418,7 @@ function renderGd(){
     <div class="actions" style="margin-top:0"><button class="btn" id="gdNow">Jetzt abgleichen</button><button class="btn ghost" id="gdRe">Google neu verbinden</button><button class="btn ghost" id="gdOffB">Abgleich ausschalten</button><button class="btn ghost" id="gdWipeB">Ausschalten &amp; Daten in Drive löschen</button></div>
     <p class="note">Der Abgleich läuft automatisch beim Öffnen und kurz nach jeder Änderung, wenn Internet da ist. Die Daten liegen verschlüsselt im versteckten App-Ordner deines Google Drive; Google kann sie nicht lesen. Am besten einen Monat nicht auf zwei Geräten gleichzeitig eintragen.</p>`; return; }
   let pre=gdCid(); if(!pre){ try{ pre=localStorage.getItem('gd_cid')||''; }catch(e){} }
-  b.innerHTML=`<p class="note" style="margin-top:0">Damit iPhone und iPad dieselben Zählerstände und Fotos haben. Auf jedem Gerät einmal einrichten – mit derselben Google-Client-ID und demselben Abgleich-Passwort. Die Client-ID aus Geldverteiler oder Trockenbau funktioniert auch hier.</p>
+  b.innerHTML=`<p class="note" style="margin-top:0">Damit iPhone und iPad dieselben Zählerstände und Fotos haben. Auf jedem Gerät einmal einrichten – mit derselben Google-Client-ID und demselben Abgleich-Passwort. Die Einrichtung dauert etwa 15 Minuten und ist nur für das erste Gerät nötig. Einfacher geht der Umzug mit einer Sicherung.</p>
     <label class="f">Google-Client-ID<input id="gdCidIn" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="123456-abc….apps.googleusercontent.com" value="${esc(pre)}"></label>
     <label class="f">Abgleich-Passwort (auf allen Geräten gleich, mind. 10 Zeichen)<input id="gdPwIn" type="password" autocomplete="new-password"></label>
     <div class="actions"><button class="btn" id="gdSetupB">Mit Google Drive verbinden</button></div>
@@ -1409,7 +1429,7 @@ $('#gdCard').addEventListener('click',e=>{
   if(id==='gdst'){ if(GD.err==='need'||!gdTokLoad()) gdAuth(false); else gdSync(true); }
   if(id==='gdNow') gdSync(true);
   if(id==='gdRe') gdAuth(false);
-  if(id==='gdSetupB'){ const cid=$('#gdCidIn').value.replace(/\s+/g,''), pw=$('#gdPwIn').value;
+  if(id==='gdSetupB'){ if(S.demo){ toast('Bitte zuerst die Musterdaten löschen'); return; } const cid=$('#gdCidIn').value.replace(/\s+/g,''), pw=$('#gdPwIn').value;
     if(!/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(cid)){ toast('Die Client-ID endet auf .apps.googleusercontent.com – bitte prüfen'); return; }
     if(pw.length<10){ toast('Abgleich-Passwort: mindestens 10 Zeichen, auf allen Geräten gleich'); return; }
     glsSet('cid',cid); glsSet('on','1'); S.gsync={pw}; GD.keys={}; GD.salt=null; GD.err=''; try{sessionStorage.removeItem('ss_gd_tried');}catch(_){}
@@ -1425,23 +1445,33 @@ addEventListener('online',()=>gdKick(2000));
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState!=='visible'||!gdOn()) return; if(GD.dirty&&!gdEditing()){ GD.dirty=false; renderAll(); } if(GD.last&&Date.now()-GD.last<60000) return; gdKick(1000); });
 document.addEventListener('focusout',()=>setTimeout(()=>{ if(GD.dirty&&!gdEditing()){ GD.dirty=false; renderAll(); } },300));
 
+function monSel(id,val,back,fwd){ const o=[]; let k=nowKey(); for(let i=0;i<fwd;i++) k=nextKey(k); for(let i=0;i<=back+fwd;i++){ o.push(k); k=prevKey(k); } if(val&&!o.includes(val)) o.push(val);
+  return `<select id="${id}">${o.map(k=>`<option value="${k}" ${k===val?'selected':''}>${MONL[+k.slice(5)-1]} ${k.slice(0,4)}</option>`).join('')}</select>`; }
+/* ---------- Musterdaten zum Ausprobieren ---------- */
+function loadDemo(){ const pv=[95,190,390,520,640,670,680,590,430,270,120,80], us=[340,300,300,270,255,240,245,250,260,295,325,350], fy=[1,.96,1.04]; let p=12400,e=7100,g=18350; const due=prevKey(nowKey()), y0=+due.slice(0,4)-2; S=normalize(defState()); S.demo=true; S.start={key:(y0-1)+'-12',p,e,g,w:412.4};
+  for(let k=y0+'-01';k<=due;k=nextKey(k)){ const y=+k.slice(0,4)-y0, m=+k.slice(5)-1, P=Math.round(pv[m]*fy[y]*(1+((m*7+y*5)%9-4)/90)), U=Math.round(us[m]*(1+((m*5+y*3)%7-3)/80)*(1-y*.02)), s=Math.round(Math.min(P*.42,U*.62)); p+=P; e+=P-s; g+=U-s; S.entries[k]={p,e,g}; }
+  let w=412.4; for(let y=y0;y<+nowKey().slice(0,4);y++){ w=Math.round((w+(y%2?106.3:109.4))*10)/10; S.water[y]={read:w}; }
+  [[.342,780],[.329,640],[.318,480]].forEach(([a,b],i)=>{ S.tariffs[y0+i]={price:a,tariff:.082,fee:142.8,prepaid:b}; }); S.cfg.wp=4.6;
+  Object.assign(S.settings,{name:'Familie Muster',persons:3,supplier:'Stadtwerke Muster',meterG:'1EMH0012345678',meterP:'PV-20417',meterE:'1EMH0087654321',meterW:'W-55213',plant:'5,2 kWp'}); S.setupDone=true; LOCK=computeLock(S); curYear=+due.slice(0,4); cmp.years=null; cmp.range=null; eKey=null; closeModal(); wz=null; save(); go('jahr'); renderAll(); toast('Musterdaten geladen'); }
+function endDemo(){ ask('Musterdaten löschen und mit eigenen Zählern anfangen?','Musterdaten löschen',async()=>{ for(const k of PHOTOS) await IDB.pdel(k).catch(()=>{}); PHOTOS=new Set(); S=normalize(defState()); LOCK=computeLock(S); curYear=new Date().getFullYear(); cmp.years=null; cmp.range=null; eKey=null; await save(); try{ localStorage.removeItem('ss_has'); }catch(e){} renderAll(); openWizard(1); }); }
 /* ---------- Einrichtungs-Assistent ---------- */
 let wz=null;
 function openWizard(step=1){
-  if(!wz) wz={name:S.settings.name||'',persons:S.settings.persons||2,pv:PV(),water:WATER(),key:prevKey(nowKey()),p:'',e:'',g:'',w:'',np:'',ne:'',ng:'',nw:'',price:'',tariff:'',prepaid:'',fee:''};
+  if(!wz) wz={name:S.settings.name||'',persons:S.settings.persons||2,pv:S.setupDone&&PV(),water:S.setupDone&&WATER(),key:S.setupDone&&S.start?S.start.key:prevKey(nowKey()),p:'',e:'',g:'',w:'',np:S.settings.meterP||'',ne:S.settings.meterE||'',ng:S.settings.meterG||'',nw:S.settings.meterW||'',price:'',tariff:'',abs:'',fee:'',rg:(S.cfg.ref||{}).g||'',re:(S.cfg.ref||{}).e||''};
+  if(!wz.pre){ wz.pre=1; const d=x=>x==null?'':String(x).replace('.',','); if(S.setupDone&&S.start){ ['p','e','g','w'].forEach(k=>{ wz[k]=d(S.start[k]); }); const t=tariff(+nextKey(S.start.key).slice(0,4)), c=x=>x?d(Math.round(x*1e4)/100):''; wz.price=c(t.price); wz.tariff=c(t.tariff); wz.fee=d(t.fee||null); } }
   const v=k=>esc(wz[k]??''), dots=[1,2,3,4,5].map(i=>`<i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:${i<=step?'var(--sun)':'var(--line)'}"></i>`).join('');
   let body='';
-  if(step===1) body=`<h2>Willkommen 👋</h2><p>Stromstand rechnet aus deinen Zählerständen Verbrauch, Kosten, Abschläge und Statistiken – alles bleibt auf deinem Gerät.</p>
+  if(step===1) body=`<h2>Willkommen 👋</h2><p>Einmal im Monat Zähler ablesen. Stromstand zeigt dir Verbrauch, Kosten und ob dein Abschlag reicht. Alles bleibt auf deinem Gerät.</p>${S.setupDone?'':'<div class="actions" style="margin:0 0 14px"><button class="btn dark" type="button" id="wz_demo">Erst mit Musterdaten ansehen</button></div>'}
     <label class="f">Name / Haushalt<input id="wz_name" value="${v('name')}" placeholder="z. B. Familie Muster"></label>
     <label class="f">Personen im Haushalt<input id="wz_persons" inputmode="numeric" value="${v('persons')}"></label>
     ${NATIVE?'':'<p class="note">Stromstand schon auf einem anderen Gerät? <button class="btn ghost" type="button" id="wz_gd" style="min-height:36px;padding:6px 12px;font-size:14px">Abgleich über Google Drive einrichten</button></p>'}
     <label class="chk" style="color:var(--ink)"><input type="checkbox" id="wz_legal" ${wz.legal?'checked':''}><span>Ich habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> und die <a href="nutzungsbedingungen.html" target="_blank" rel="noopener">Nutzungsbedingungen</a> gelesen.</span></label>`;
   if(step===2) body=`<h2>Welche Zähler hast du?</h2>
     <label class="chk" style="color:var(--ink)"><input type="checkbox" checked disabled> Stromzähler Netzbezug (immer)</label>
-    <label class="chk" style="color:var(--ink)"><input type="checkbox" id="wz_pv" ${wz.pv?'checked':''}> Photovoltaik: Erzeugungszähler und Einspeisezähler</label>
+    <label class="chk" style="color:var(--ink)"><input type="checkbox" id="wz_pv" ${wz.pv?'checked':''}> Solaranlage: Erzeugungszähler und Einspeisezähler</label>
     <label class="chk" style="color:var(--ink)"><input type="checkbox" id="wz_water" ${wz.water?'checked':''}> Wasserzähler (Ablesung jährlich zum 31.12.)</label>`;
-  if(step===3) body=`<h2>Startwerte</h2><p class="note" style="margin-top:0">Der letzte abgelesene Stand ist der Ausgangspunkt. Ab dem Folgemonat trägst du monatlich ein.</p>
-    <label class="f">Stand zum Ende von (Monat)<input type="month" id="wz_key" value="${v('key')}"></label>
+  if(step===3) body=`<h2>Startwerte</h2><p class="note" style="margin-top:0">Lies jetzt deine Zähler ab oder nimm die Stände der letzten Rechnung. Zählernummern sind freiwillig.</p>
+    <label class="f">Stand vom Ende des Monats${monSel('wz_key',wz.key,60,0)}</label>
     <div class="form2">
       <label class="f">Netzbezug (kWh)<input id="wz_g" inputmode="decimal" value="${v('g')}"></label><label class="f">Zählernummer<input id="wz_ng" value="${v('ng')}"></label>
       ${wz.pv?`<label class="f">PV-Erzeugung (kWh)<input id="wz_p" inputmode="decimal" value="${v('p')}"></label><label class="f">Zählernummer<input id="wz_np" value="${v('np')}"></label>
@@ -1449,46 +1479,53 @@ function openWizard(step=1){
       ${wz.water?`<label class="f">Wasser (m³)<input id="wz_w" inputmode="decimal" value="${v('w')}"></label><label class="f">Zählernummer<input id="wz_nw" value="${v('nw')}"></label>`:''}
     </div>`;
   if(step===4) body=`<h2>Tarif</h2><p class="note" style="margin-top:0">Steht auf deiner letzten Stromrechnung bzw. im Vertrag.</p>
-    <div class="form2"><label class="f">Arbeitspreis (€/kWh)<input id="wz_price" inputmode="decimal" value="${v('price')}" placeholder="z. B. 0,32"></label>
-    ${wz.pv?`<label class="f">Einspeisevergütung (€/kWh)<input id="wz_tariff" inputmode="decimal" value="${v('tariff')}" placeholder="z. B. 0,08"></label>`:''}
-    <label class="f">Grundpreis (€/Jahr, optional)<input id="wz_fee" inputmode="decimal" value="${v('fee')}"></label>
-    <label class="f">Abschläge gesamt im Jahr (€, optional)<input id="wz_prepaid" inputmode="decimal" value="${v('prepaid')}" placeholder="z. B. 12 × 80 = 960"></label></div>`;
+    <div class="form2"><label class="f">Arbeitspreis (Cent je kWh)<input id="wz_price" inputmode="decimal" value="${v('price')}" placeholder="z. B. 32,5"></label>
+    ${wz.pv?`<label class="f">Einspeisevergütung (Cent je kWh)<input id="wz_tariff" inputmode="decimal" value="${v('tariff')}" placeholder="z. B. 8,0"></label>`:''}
+    <label class="f">Grundpreis (€ im Jahr)<input id="wz_fee" inputmode="decimal" value="${v('fee')}" placeholder="z. B. 140"></label>
+    <label class="f">Abschlag (€ im Monat)<input id="wz_abs" inputmode="decimal" value="${v('abs')}" placeholder="z. B. 80"></label>
+    <label class="f">Verbrauch im letzten Jahr (kWh)<input id="wz_rg" inputmode="decimal" value="${v('rg')}" placeholder="z. B. 3.200"></label>
+    ${wz.pv?`<label class="f">Einspeisung im letzten Jahr (kWh)<input id="wz_re" inputmode="decimal" value="${v('re')}"></label>`:''}</div><p class="note" style="margin-top:0">Nur der Arbeitspreis ist Pflicht. Mit Abschlag und Vorjahresverbrauch sagt dir die App schon nach dem ersten Monat, ob dein Abschlag reicht.</p>`;
   if(step===5) body=`<h2>Fertig! 🎉</h2><p>Ab jetzt am Monatsende die Zählerstände eintragen – oder mit 📷 fotografieren und ablesen lassen.</p>
     <div class="actions"><button class="btn ghost" id="wz_ics" type="button">📅 Monatliche Erinnerung in den Kalender</button>${wz.water?'<button class="btn ghost" id="wz_icsw" type="button">📅 Wasser-Erinnerung</button>':''}</div>
-    <p class="note">Tipp: Unter Optionen regelmäßig eine Sicherung exportieren (z. B. iCloud Drive oder Google Drive). Optional schützt eine App-Sperre deine Daten mit Passwort und Verschlüsselung.</p>
+    <p class="note">Tipp: Einmal im Monat unter Optionen eine Sicherung speichern, zum Beispiel in iCloud Drive. Eine App-Sperre schützt deine Daten auf Wunsch mit Passwort.</p>
     <div class="actions"><button class="btn ghost" id="wz_lock" type="button">🔒 App-Sperre einrichten</button></div>`;
   $('#sheet').innerHTML=`<div style="margin-bottom:10px">${dots}</div>${body}
     <div class="actions sticky">${step>1&&step<5?'<button class="btn ghost" id="wzBack" type="button">Zurück</button>':''}<button class="btn" id="wzNext" type="button">${step<4?'Weiter':step===4?'Einrichten':'Los geht’s'}</button>${step===1?'<button class="btn ghost" id="wzX" type="button">Später</button>':''}</div>`;
   $('#modal').classList.add('on');
-  const take=()=>{document.querySelectorAll('#sheet [id^=wz_]').forEach(i=>{const k=i.id.slice(3); if(i.type==='checkbox') wz[k]=i.checked; else if(i.tagName==='INPUT') wz[k]=i.value.trim();});};
+  const take=()=>{document.querySelectorAll('#sheet [id^=wz_]').forEach(i=>{const k=i.id.slice(3); if(i.type==='checkbox') wz[k]=i.checked; else if(/^(INPUT|SELECT)$/.test(i.tagName)) wz[k]=i.value.trim();});};
   if($('#wzX')) $('#wzX').onclick=()=>{closeModal();};
   if($('#wzBack')) $('#wzBack').onclick=()=>{take(); openWizard(step-1);};
   if($('#wz_ics')) $('#wz_ics').onclick=()=>calendarReminder('m');
   if($('#wz_icsw')) $('#wz_icsw').onclick=()=>calendarReminder('w');
   renderReminderButtons();
   if($('#wz_lock')) $('#wz_lock').onclick=()=>{wz=null; go('einstellungen'); secSetup();};
-  if($('#wz_gd')) $('#wz_gd').onclick=()=>{wz=null; closeModal(); go('einstellungen'); setTimeout(()=>{ $('#gdCard').scrollIntoView({block:'start'}); scrollBy(0,-70); const i=$('#gdCidIn'); i&&i.focus(); },200);};
+  if($('#wz_demo')) $('#wz_demo').onclick=()=>loadDemo();
+  if($('#wz_gd')) $('#wz_gd').onclick=()=>{wz=null; closeModal(); go('einstellungen'); setTimeout(()=>{ $('#gdCard').open=true; $('#gdCard').scrollIntoView({block:'start'}); scrollBy(0,-70); const i=$('#gdCidIn'); i&&i.focus(); },200);};
   $('#wzNext').onclick=()=>{ take();
     if(step===1&&!wz.legal){toast('Bitte Datenschutzerklärung und Nutzungsbedingungen bestätigen');return;}
     if(step===3){ if(!/^\d{4}-\d\d$/.test(wz.key)){toast('Bitte Monat wählen');return;} if(pnum(wz.g)==null||(wz.pv&&(pnum(wz.p)==null||pnum(wz.e)==null))){toast('Bitte die Zählerstände eintragen');return;} }
-    if(step===4){ if(pnum(wz.price)==null){toast('Bitte den Arbeitspreis eintragen');return;} finishWizard(); }
+    if(step===4){ const c=ct(wz.price), c2=wz.pv&&wz.tariff?ct(wz.tariff):0; if(c==null){toast('Bitte den Arbeitspreis eintragen');return;} if(c<.03||c>1.5||c2<0||c2>1){toast('Bitte den Preis prüfen, z. B. 32,5 Cent je kWh');return;} finishWizard(); }
     if(step===5){ closeModal(); wz=null; go('erfassen'); return; }
     openWizard(step+1); };
 }
-function finishWizard(){
+// Im Assistenten wird in Cent gefragt; wer 0,32 eintippt, meint Euro
+const ct=x=>{ const v=pnum(x); return v==null?null:v<1.5?v:Math.round(v*1e4)/1e6; };
+function finishWizard(){ S.demo=false;
   S.settings.name=wz.name; S.settings.persons=+wz.persons||1; S.legal={d:new Date().toISOString().slice(0,10),v:APP_VERSION};
   S.cfg.pv=!!wz.pv; S.cfg.water=!!wz.water;
   S.start={key:wz.key,g:pnum(wz.g),p:wz.pv?pnum(wz.p):null,e:wz.pv?pnum(wz.e):null,w:wz.water?pnum(wz.w):null};
   S.settings.meterG=wz.ng; if(wz.pv){S.settings.meterP=wz.np; S.settings.meterE=wz.ne;} if(wz.water) S.settings.meterW=wz.nw;
   const fy=+nextKey(wz.key).slice(0,4);
-  S.tariffs[fy]={price:pnum(wz.price),tariff:wz.pv?pnum(wz.tariff):0,fee:pnum(wz.fee)||0,prepaid:pnum(wz.prepaid)};
+  const ab=pnum(wz.abs), mon=wz.key.slice(5)==='12'?12:12-+wz.key.slice(5);
+  S.tariffs[fy]=Object.assign({},S.tariffs[fy],{price:ct(wz.price),tariff:wz.pv?ct(wz.tariff):0,fee:pnum(wz.fee)||0},ab!=null?{prepaid:Math.round(ab*mon*100)/100}:{});
+  S.cfg.ref={g:pnum(wz.rg),e:wz.pv?pnum(wz.re):null};
   S.setupDone=true; LOCK=computeLock(S); curYear=fy; save(); renderAll();
 }
 /* Kalender-Erinnerung: feste .ics-Dateien neben der App – das iPhone zeigt dann „Zum Kalender hinzufügen“ */
 function calendarReminder(kind){ if(NATIVE){ toggleReminder(kind); return; }
   const K=Object.assign({m:false,w:false},S.kal||{}), name=kind==='w'?'Wasser-Erinnerung':'Ablese-Erinnerung', titel=kind==='w'?'Wasserzähler ablesen (Stromstand)':'Zählerstände ablesen (Stromstand)', ein=()=>{ S.kal=Object.assign(K,{[kind]:true}); save(); renderReminderButtons(); location.href = kind==='w' ? 'erinnerung-wasser.ics' : 'erinnerung.ics'; };
   if(!K[kind]){ ein(); return; }
-  const wz=document.querySelector('#wzNext'); if(wz&&$('#modal').classList.contains('on')){ toast(name+' ist schon eingetragen. Stoppen kannst du sie unter Einstellungen.'); return; }
+  const wz=document.querySelector('#wzNext'); if(wz&&$('#modal').classList.contains('on')){ toast(name+' ist schon eingetragen. Stoppen kannst du sie unter Optionen.'); return; }
   sheet(`<h2>${name} stoppen?</h2><p class="note" style="margin-top:0">Der Termin steht in deinem Kalender und lässt sich nur dort löschen:</p><ol class="note" style="padding-left:20px"><li>Kalender-App öffnen und den nächsten Termin „${titel}“ antippen.</li><li>„Ereignis löschen“ wählen.</li><li>„Alle zukünftigen Ereignisse löschen“ antippen.</li></ol><div class="actions"><button class="btn" id="klAus">Erledigt, Erinnerung ist aus</button><button class="btn ghost" id="klNeu">Noch einmal eintragen</button><button class="btn ghost" id="klX">Abbrechen</button></div>`);
   $('#klX').onclick=()=>closeModal(); $('#klNeu').onclick=()=>{ closeModal(); ein(); }; $('#klAus').onclick=()=>{ closeModal(); S.kal=Object.assign(K,{[kind]:false}); save(); renderReminderButtons(); toast(name+' ist aus'); }; }
 $('#wzOpen').addEventListener('click',()=>{wz=null; openWizard(1);});
@@ -1509,7 +1546,7 @@ const minit=x=>Object.keys(SEED.y).length?MINIT_SEED[x]:{from:S.start?endDate(S.
 const unitOf=x=>x==='w'?'m³':'kWh';
 function lastReading(x){
   if(x==='w'){const r=waterRows(); const l=r[r.length-1]; return l?{v:l.read,date:l.y+'-12-31'}:null;}
-  let k=[LOCK,dueKey(),...Object.keys(S.entries)].sort().pop(); for(let i=0;i<300;i++){const r=readingAt(k); if(r&&r[x]!=null) return {v:r[x],date:endDate(k)}; k=prevKey(k); if(k<'2014-06')break;} return null;
+  let k=[LOCK,dueKey(),...Object.keys(S.entries)].sort().pop(); for(let i=0;i<300;i++){const r=readingAt(k); if(r&&r[x]!=null) return {v:r[x],date:endDate(k)}; k=prevKey(k); if(k<'2000-01')break;} return null;
 }
 // Zählerhistorie: Archiv + aktueller Zähler
 function meterHistory(x){
@@ -1541,15 +1578,15 @@ function renderEvents(){
   renderMeters();
 }
 function xKindUI(){const sw=$('#xKind').value==='swap'; $('#xSwap').hidden=!sw; $('#xRead').hidden=sw;}
-function fillEvent(e){xEdit=e?e.id:null; if(!e&&$('#xDelBtn'))$('#xDelBtn').remove(); $('#xDate').value=e?e.date:new Date().toISOString().slice(0,10); $('#xMeter').value=e?e.meter:'p'; $('#xKind').value=e?e.kind:'swap';
-  const v=x=>x==null?'':String(x).replace('.',','); $('#xOld').value=e?v(e.old):''; $('#xNew').value=e?v(e.neu):''; $('#xNo').value=e?.no||''; $('#xOldNo').value=e?(e.oldNo||''):(S.settings[MKEY[e?.meter||'p']]||''); $('#xVal').value=e?v(e.value):''; $('#xNote').value=e?.note||'';
+function fillEvent(e){xEdit=e?e.id:null; if(!e&&$('#xDelBtn'))$('#xDelBtn').remove(); $('#xDate').value=e?e.date:new Date().toISOString().slice(0,10); $('#xMeter').value=e?e.meter:PV()?'p':'g'; $('#xKind').value=e?e.kind:'swap';
+  const v=x=>x==null?'':String(x).replace('.',','); $('#xOld').value=e?v(e.old):''; $('#xNew').value=e?v(e.neu):''; $('#xNo').value=e?.no||''; $('#xOldNo').value=e?(e.oldNo||''):(S.settings[MKEY[e?.meter||(PV()?'p':'g')]]||''); $('#xVal').value=e?v(e.value):''; $('#xNote').value=e?.note||'';
   $('#xSave').textContent=e?'Änderung speichern':'Sondereintrag speichern'; $('#xCancel').hidden=!e; xKindUI();}
 
 /* Solar */
 function renderSolar(){
   const {ss,yearly,quote}=solarSpecs();
   const tot=ss.reduce((a,s)=>({prod:a.prod+s.prod,self:a.self+s.self,feed:a.feed+s.feed}),{prod:0,self:0,feed:0});
-  const s14=sumYear(2014); tot.prod+=s14.prod; tot.self+=s14.self; tot.feed+=s14.feed;
+  const s14=H14(2014)?sumYear(2014):{n:0,prod:0,self:0,feed:0}; tot.prod+=s14.prod; tot.self+=s14.self; tot.feed+=s14.feed;
   const full=ss.filter(s=>s.n===12), best=full.reduce((a,s)=>!a||s.prod>a.prod?s:a,null);
   let bestM=null; years().forEach(y=>sumYear(y).rows.forEach(r=>{if(r.k&&(!bestM||r.k.prod>bestM.v))bestM={v:r.k.prod,y,m:r.m};}));
   const fk=years().map(y=>monthRows(y).find(r=>r.k&&r.k.prod!=null)).find(Boolean); $('#sSub').textContent=`Seit ${fk?MONL[fk.m-1]+' '+fk.key.slice(0,4):'–'} – ${years().length} Jahre Daten, ${full.length} volle Jahre.`;
@@ -1563,7 +1600,7 @@ function renderSolar(){
   $('#heat').innerHTML=`<tr><th>Jahr</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th class="n">Summe</th></tr>`+ys.map(y=>{const s=sumYear(y); return `<tr><th>${y}</th>${s.rows.map(r=>{if(!r.k)return '<td class="muted">·</td>'; const a=r.k.prod/mx; return `<td style="background:rgba(242,183,5,${(0.08+a*0.85).toFixed(2)});color:${a>0.55?'#1E2326':'inherit'}">${nf(r.k.prod,0)}</td>`;}).join('')}<td class="n"><b>${s.n?nf(s.prod,0):'–'}</b></td></tr>`;}).join('')
     +(bestM?`<tr><td colspan="14" class="muted" style="text-align:left;font-family:system-ui">Stärkster Monat: ${MONL[bestM.m-1]} ${bestM.y} mit ${kwh(bestM.v)} kWh</td></tr>`:'');
   $('#sTable').innerHTML=`<tr><th>Jahr</th><th class="n">Produziert</th><th class="n">Eigenstrom</th><th class="n">Verkauft</th><th class="n">Netzbezug</th><th class="n">Autarkie</th><th class="n">Eigenverbr.-Quote</th><th class="n">Erlös Verkauf</th><th class="n">Ersparnis Eigenstrom</th></tr>`+
-    [s14.n&&{...s14,y:2014},...ss].filter(Boolean).map(s=>{const t=tariffAt(s.y,12); return `<tr><td>${s.y}${s.n<12?` <span class="muted">(${s.n} Mon.)</span>`:''}</td><td class="n">${kwh(s.prod)}</td><td class="n">${kwh(s.self)}</td><td class="n">${kwh(s.feed)}</td><td class="n">${s.hasGrid?kwh(s.grid):'–'}</td><td class="n">${s.autarky!=null?nf(s.autarky*100,0)+' %':'–'}</td><td class="n">${s.selfRate!=null?nf(s.selfRate*100,0)+' %':'–'}</td><td class="n">${t.tariff!=null&&s.y>2014?eur(cash(s.y,s,'feed','tariff')):'–'}</td><td class="n">${t.price!=null&&s.y>2014?eur(cash(s.y,s,'self','price')):'–'}</td></tr>`;}).join('');
+    [s14.n&&{...s14,y:2014},...ss].filter(Boolean).map(s=>{const t=tariffAt(s.y,12); return `<tr><td>${s.y}${s.n<12?` <span class="muted">(${s.n} Mon.)</span>`:''}</td><td class="n">${kwh(s.prod)}</td><td class="n">${kwh(s.self)}</td><td class="n">${kwh(s.feed)}</td><td class="n">${s.hasGrid?kwh(s.grid):'–'}</td><td class="n">${s.autarky!=null?nf(s.autarky*100,0)+' %':'–'}</td><td class="n">${s.selfRate!=null?nf(s.selfRate*100,0)+' %':'–'}</td><td class="n">${t.tariff!=null&&!H14(s.y)?eur(cash(s.y,s,'feed','tariff')):'–'}</td><td class="n">${t.price!=null&&!H14(s.y)?eur(cash(s.y,s,'self','price')):'–'}</td></tr>`;}).join('');
 }
 
 /* Vergleich aller Jahre */
@@ -1628,7 +1665,7 @@ function missingKeys(){const due=dueKey(), out=[]; let k=LOCK; for(let i=0;i<240
 let PHOTOS=new Set();
 function renderAlerts(){
   $('#noSeed').hidden=!!(S.setupDone||Object.keys(S.entries).length); if(dataGone) $('#noSeed span').textContent='Auf diesem Gerät waren schon Daten, jetzt fehlen sie. Bitte lade deine letzte Sicherung oder richte den Abgleich ein.';
-  const miss=missingKeys(); const A=[];
+  const miss=S.demo?[]:missingKeys(); const A=[]; if(S.demo) A.push('<div class="alert demo"><span>Du siehst Musterdaten. Probiere alles aus.</span><button class="btn" data-demo>Eigene Daten eintragen</button></div>');
   document.querySelectorAll('[data-dot]').forEach(d=>d.classList.toggle('on',miss.length>0));
   if(miss.length){const k=miss[0]; A.push(`<div class="alert"><span>${miss.length>1?miss.length+' Ablesungen offen – zuerst ':'Ablesung fällig: '}Stand zum ${fmtD(endDate(k))}</span><button class="btn" data-due="${k}">Jetzt eintragen</button></div>`);}
   const gaps=realGaps().flatMap(g=>g.g).filter(k=>!S.entries[k]);
@@ -1636,9 +1673,9 @@ function renderAlerts(){
   oddMonth().forEach(o=>A.push(`<div class="alert soft"><span>${o.txt}</span><button class="btn" data-seen="${o.id}">Verstanden</button></div>`));
   const ry=new Date().getFullYear()-1; if(new Date().getMonth()<2&&sumYear(ry).full&&S.cfg.rep!==ry) A.push(`<div class="alert soft"><span>Dein Jahresbericht ${ry} ist fertig</span><button class="btn" data-rep="${ry}">Als PDF</button></div>`);
   const t=new Date(), wy=t.getMonth()===11&&t.getDate()>=30?t.getFullYear():t.getFullYear()-1;
-  if(WATER()&&wy>wLast().y&&!S.water[wy]) A.push(`<div class="alert"><span>Wasserzähler zum 31.12.${wy} ablesen</span><button class="btn" data-wdue="${wy}">Eintragen</button></div>`);
-  const cy=t.getFullYear(); if(S.setupDone&&cy>=+LOCK.slice(0,4)&&sumYear(cy).n&&tariff(cy).prepaid==null) A.push(`<div class="alert soft"><span>Vorauszahlung ${cy} fehlt – sonst kein Guthaben/Restschuld</span><button class="btn" data-go="einstellungen">Eintragen</button></div>`);
-  const own=Object.keys(S.entries).length+S.events.filter(e=>!e.hist).length+Object.keys(S.water).length;
+  if(!S.demo&&WATER()&&wy>wLast().y&&!S.water[wy]) A.push(`<div class="alert"><span>Wasserzähler zum 31.12.${wy} ablesen</span><button class="btn" data-wdue="${wy}">Eintragen</button></div>`);
+  const cy=t.getFullYear(); if(S.setupDone&&cy>=+LOCK.slice(0,4)&&sumYear(cy).n&&tariff(cy).prepaid==null) A.push(`<div class="alert soft"><span>Abschläge ${cy} fehlen. Erst damit zeigt die App Guthaben oder Nachzahlung</span><button class="btn" data-go="einstellungen">Eintragen</button></div>`);
+  const own=S.demo?0:Object.keys(S.entries).length+S.events.filter(e=>!e.hist).length+Object.keys(S.water).length;
   if(own&&(!S.lastBackup||Date.now()-S.lastBackup>30*864e5)) A.push(`<div class="alert soft"><span>${S.lastBackup?'Letzte Sicherung vor über 30 Tagen':'Noch keine Sicherung exportiert'}</span><button class="btn" data-backup>Jetzt sichern</button></div>`);
   $('#alerts').innerHTML=A.join('');
 }
@@ -1651,7 +1688,7 @@ function oddMonth(){ let L=null; for(const y of years().slice().reverse()){ cons
 function plausi(key,k){
   const m=+key.slice(5), y=+key.slice(0,4), out=[];
   for(const f of ['grid','prod','feed']){ if(k[f]==null)continue; const arr=[]; for(let i=1;i<=3;i++){const r=monthRows(y-i)[m-1]; if(r.k&&r.k[f]!=null)arr.push(r.k[f]);}
-    if(!arr.length)continue; const a=arr.reduce((s,x)=>s+x,0)/arr.length; if(a<15)continue;
+    if(!arr.length){ const pr=prevReadingAt(key,{grid:'g',prod:'p',feed:'e'}[f]); if(k[f]>3000&&pr&&pr.key===prevKey(key)) out.push(`${MET[f].n} ${kwh(k[f])} kWh in einem Monat ist sehr viel. Tippfehler?`); continue; } const a=arr.reduce((s,x)=>s+x,0)/arr.length; if(a<15)continue;
     if(Math.abs(k[f]-a)/a>0.6) out.push(`${MET[f].n} ${kwh(k[f])} kWh – im ${MONL[m-1]} sonst Ø ${kwh(Math.round(a))} kWh. Tippfehler?`);}
   return out;
 }
@@ -1669,17 +1706,17 @@ function waterRows(){
   return rows;
 }
 function lastWaterBefore(y){const L0=wLast(); let last=L0.v,ly=L0.y; Object.keys(S.water).map(Number).filter(x=>x>L0.y&&x<y).sort().forEach(x=>{last=S.water[x].read;ly=x;}); return {v:last,y:ly};}
-function waterStats(){const rows=waterRows(), p=+S.settings.persons||4, full=rows.filter(r=>r.y>2014); if(!rows.length) return {rows,p,avg:0,perP:0,sumPP:0,total:0,max:{use:0,y:'–'},min:{use:0,y:'–'}};
+function waterStats(){const rows=waterRows(), p=+S.settings.persons||2, full0=rows.filter(r=>!r.from), full=full0.length?full0:rows; if(!rows.length) return {rows,p,avg:0,perP:0,sumPP:0,total:0,max:{use:0,y:'–'},min:{use:0,y:'–'}};
   const avg=full.reduce((a,r)=>a+r.use,0)/full.length; return {rows,p,avg,perP:avg/p,sumPP:rows.reduce((a,r)=>a+r.use/p,0),total:rows[rows.length-1].total,
     max:full.reduce((a,r)=>!a||r.use>a.use?r:a,null),min:full.reduce((a,r)=>!a||r.use<a.use?r:a,null)};}
 function renderWater(){
   const W=waterStats(), rows=W.rows, p=W.p;
-  if(!rows.length){$('#wKpis').innerHTML=''; $('#wTable').innerHTML='<tr><td>Noch keine Wasserdaten – unter Optionen die Startdaten laden oder zum 31.12. eintragen.</td></tr>';}
+  if(!rows.length){$('#wKpis').innerHTML=''; $('#wTable').innerHTML='<tr><td>Noch keine Wasserdaten. Lies den Zähler zum 31.12. ab und trage den Stand hier ein.</td></tr>';}
   $('#wSub').textContent=`${WH().length&&WH()[0].from?'Seit '+WH()[0].from+' · ':''}${p} Personen · Stand jeweils zum 31.12.`;
   const k=(c,l,v,u,d)=>`<div class="kpi" style="--c:${c}"><div class="l">${l}</div><div class="v num">${v}<small>${u}</small></div><div class="d">${d||'&nbsp;'}</div></div>`;
   const last=rows[rows.length-1]||{use:0,y:'–'};
-  if(rows.length) $('#wKpis').innerHTML=[k(C.water,'Verbrauch '+last.y,nf(last.use,1),'m³',nf(last.use/p,1)+' m³ pro Person'),k(C.water,'Ø pro Jahr',nf(W.avg,1),'m³',nf(W.perP,1)+' m³ pro Person'),
-    k('#1E2326','Zusammen seit 2014',nf(W.total,0),'m³','Summe pro Person '+nf(W.sumPP,1)+' m³'),k('#1E2326','Höchster / niedrigster',`${nf(W.max.use,0)} / ${nf(W.min.use,0)}`,'m³',`${W.max.y} / ${W.min.y}`)].join('');
+  if(rows.length) $('#wKpis').innerHTML=[k(C.water,'Verbrauch '+last.y,nf(last.use,1),'m³',nf(last.use/p,1)+' m³ pro Person'+(S.cfg.wp?' · etwa '+nf(Math.round(last.use*S.cfg.wp))+' €':'')),k(C.water,'Ø pro Jahr',nf(W.avg,1),'m³',nf(W.perP,1)+' m³ pro Person'),
+    k('#1E2326','Zusammen seit '+(rows[0].from?rows[0].y:wLast().y&&rows[0].y),nf(W.total,0),'m³','Summe pro Person '+nf(W.sumPP,1)+' m³'),k('#1E2326','Höchster / niedrigster',`${nf(W.max.use,0)} / ${nf(W.min.use,0)}`,'m³',`${W.max.y} / ${W.min.y}`)].join('');
   // aktuelles Jahr: Zwischenablesung
   chartOn($('#cWater'),{unit:'m³',labels:rows.map(r=>"'"+String(r.y).slice(2)),mode:'group',series:[{name:'m³ Verbrauch',color:C.water,values:rows.map(r=>r.use)},{name:'m³ pro Person',color:'#9CC9F2',values:rows.map(r=>r.use/p)}]});
   const v3=x=>x==null?'':nf(x,x%1?2:0);
@@ -1702,7 +1739,7 @@ function fillWater(){
 function updWater(){
   const y=+$('#wYear').value, lw=lastWaterBefore(y), r=pnum($('#wRead').value), sws=swapsBetween('w',lw.y+'-12-31',y+'-12-31');
   const reads=S.events.filter(e=>e.meter==='w'&&e.kind==='read'&&e.date>lw.y+'-12-31'&&e.date<=y+'-12-31').sort((a,b)=>a.date<b.date?1:-1);
-  const p=+S.settings.persons||4;
+  const p=+S.settings.persons||2;
   const isStart=!WH().length&&S.start&&S.start.w!=null&&lw.y===wLast().y;
   let h=`<div class="rows"><span>${isStart?'Startwert '+fmtD(endDate(S.start.key)):'Vorjahresstand 31.12.'+lw.y}</span><span>${nf(lw.v,2)} m³</span>`;
   sws.forEach(e=>h+=`<span class="muted">Zählerwechsel ${fmtD(e.date)}</span><span>${nf(e.old,2)} → ${nf(e.neu,2)}</span>`);
@@ -1722,20 +1759,23 @@ function renderSettings(){
   (navigator.storage&&navigator.storage.estimate?navigator.storage.estimate():Promise.resolve(null)).then(q=>{
     (navigator.storage&&navigator.storage.persisted?navigator.storage.persisted():Promise.resolve(null)).then(p=>{
       $('#stInfo').textContent=`Belegt: ${nf(bytes/1024,0)} KB Daten · ${PHOTOS.size} Zählerfotos${q&&q.quota?` · verfügbar ca. ${nf(q.quota/1048576,0)} MB`:''}${p===true?' · dauerhaft gespeichert ✓':''}${storeOk?'':' · ACHTUNG: Gerätespeicher nicht verfügbar'}.`;});}).catch(()=>{});
-  const ys=years().filter(y=>y>=2015).reverse();
+  const ys=years().filter(y=>!H14(y)).reverse();
   const v=x=>x==null?'':String(x).replace('.',',');
-  $('#tarTable').innerHTML=`<tr><th>Jahr</th><th>Preis €/kWh</th><th>Vergü&shy;tung €/kWh</th><th>Grund&shy;preis €/J.</th><th>Voraus&shy;gezahlt €</th></tr>`+ys.map(y=>{const t=tariff(y), lock=!(y>=+LOCK.slice(0,4)||S.unlock);
-    return `<tr><td>${y}</td>${['price','tariff','fee','prepaid'].map(f=>`<td><input data-ty="${y}" data-tf="${f}" inputmode="decimal" value="${v(t[f])}" ${lock?'disabled':''} class="tin"></td>`).join('')}</tr>`;}).join(''); renderPriceCh(); renderAi();
+  $('#tarTable').innerHTML=`<tr><th>Jahr</th><th>Preis €/kWh</th><th>Vergü&shy;tung €/kWh</th><th>Grund&shy;preis €/J.</th><th>Ab&shy;schläge €/J.</th></tr>`+ys.map(y=>{const t=tariff(y), lock=!(y>=+LOCK.slice(0,4)||S.unlock);
+    return `<tr><td>${y}</td>${['price','tariff','fee','prepaid'].map(f=>`<td><input data-ty="${y}" data-tf="${f}" inputmode="decimal" value="${v(t[f])}" ${lock?'disabled':''} class="tin"></td>`).join('')}</tr>`;}).join(''); renderPriceCh(); renderAi(); renderRef();
 }
 
+$('#refForm').addEventListener('submit',e=>{ e.preventDefault(); S.cfg.ref={g:pnum($('#refG').value),e:pnum($('#refE').value)}; S.cfg.wp=pnum($('#refW').value); save(); toast('Werte gespeichert'); });
+$('#shareApp').addEventListener('click',async()=>{ const url=location.origin+location.pathname.replace(/index\.html$/,'')+'werbung.html'; try{ if(navigator.share){ await navigator.share({title:'Stromstand',text:'Strom, Solar und Wasser im Blick',url}); return; } await navigator.clipboard.writeText(url); toast('Link kopiert'); }catch(e){ if(!e||e.name!=='AbortError') toast(url); } });
+function renderRef(){ const v=x=>x==null?'':String(x).replace('.',','), R=S.cfg.ref||{}, full=years().some(y=>sumYear(y).full); $('#refG').value=v(R.g); $('#refE').value=v(R.e); $('#refW').value=v(S.cfg.wp); $('#refGl').hidden=$('#refN').hidden=full; $('#refEl').hidden=full||!PV(); $('#refWl').hidden=!WATER(); $('#refForm').hidden=full&&!WATER(); }
 function renderPriceCh(){ const L=[]; years().slice().reverse().forEach(y=>priceCh(y).slice().reverse().forEach(c=>L.push({y,...c})));
   $('#tarDoc').hidden=!aiOn(); $('#tarCh').innerHTML=L.length?'<p class="note" style="margin-bottom:0">Preisänderungen im Jahr:</p>'+L.map(c=>`<div class="it"><div><b>ab ${MONL[c.m-1]} ${c.y}</b><div class="muted" style="font-size:14px">${[c.price!=null&&nf(c.price,4)+' €/kWh',c.tariff!=null&&'Vergütung '+nf(c.tariff,4)+' €/kWh',c.fee!=null&&'Grundpreis '+nf(c.fee,2)+' €/Jahr'].filter(Boolean).join(' · ')}</div></div><button class="btn ghost" data-pch="${c.y}-${pad(c.m)}" style="min-height:44px;padding:8px 14px">Ändern</button></div>`).join(''):''; }
 function priceSheet(key){ const y=key?+key.slice(0,4):0, c=key?priceCh(y).find(q=>q.m===+key.slice(5))||{}:{}, v=x=>x==null?'':String(x).replace('.',',');
-  sheet(`<h2>Preisänderung im Jahr</h2><p class="note" style="margin-top:0">Gilt ab dem 1. des Monats. Leere Felder bleiben beim bisherigen Wert.</p><div class="form2"><label class="f">Gültig ab<input type="month" id="pcM" value="${key||nowKey()}" ${key?'disabled':''}></label><label class="f">Arbeitspreis €/kWh<input id="pcP" inputmode="decimal" value="${v(c.price)}" placeholder="z. B. 0,32"></label>${PV()?`<label class="f">Vergütung €/kWh<input id="pcT" inputmode="decimal" value="${v(c.tariff)}"></label>`:''}<label class="f">Grundpreis €/Jahr<input id="pcF" inputmode="decimal" value="${v(c.fee)}"></label></div>
+  sheet(`<h2>Preisänderung im Jahr</h2><p class="note" style="margin-top:0">Gilt ab dem 1. des Monats. Leere Felder bleiben beim bisherigen Wert.</p><div class="form2"><label class="f">Gültig ab${monSel('pcM',key||nowKey(),36,12).replace('<select',key?'<select disabled':'<select')}</label><label class="f">Arbeitspreis €/kWh<input id="pcP" inputmode="decimal" value="${v(c.price)}" placeholder="z. B. 0,32"></label>${PV()?`<label class="f">Vergütung €/kWh<input id="pcT" inputmode="decimal" value="${v(c.tariff)}"></label>`:''}<label class="f">Grundpreis €/Jahr<input id="pcF" inputmode="decimal" value="${v(c.fee)}"></label></div>
    <div class="actions sticky"><button class="btn" id="pcOk">Speichern</button>${key?'<button class="btn red" id="pcDel">Löschen</button>':''}<button class="btn ghost" id="pcX">Abbrechen</button></div>`);
   $('#pcX').onclick=closeModal; const cut=()=>{ const T=S.tariffs[y]; T.ch=T.ch.filter(q=>q.m!==+key.slice(5)); if(!T.ch.length) delete T.ch; };
   if($('#pcDel')) $('#pcDel').onclick=()=>{ cut(); save(); closeModal(); renderSettings(); toast('Preisänderung gelöscht'); };
-  $('#pcOk').onclick=()=>{ const m=$('#pcM').value, o={price:pnum($('#pcP').value),tariff:$('#pcT')?pnum($('#pcT').value):null,fee:pnum($('#pcF').value)};
+  $('#pcOk').onclick=()=>{ const m=$('#pcM').value, o={price:ppr($('#pcP').value),tariff:$('#pcT')?ppr($('#pcT').value):null,fee:pnum($('#pcF').value)};
     if(!/^\d{4}-\d\d$/.test(m)){ toast('Bitte Monat wählen'); return; } if(+m.slice(0,4)<+LOCK.slice(0,4)&&!S.unlock){ toast('Ältere Jahre sind geschützt'); return; } if(Object.values(o).every(x=>x==null)){ toast('Bitte einen Preis eintragen'); return; } if([o.price,o.tariff].some(x=>x!=null&&(x<0||x>3))){ toast('Preis in Euro eintragen, z. B. 0,32'); return; }
     if(key) cut(); setPrice(m,o); save(); closeModal(); renderSettings(); toast('Preisänderung gespeichert'); }; }
 $('#tarAdd').addEventListener('click',()=>priceSheet()); $('#tarDoc').addEventListener('click',()=>$('#aiDocIn').click());
@@ -1784,7 +1824,7 @@ async function download(name,data,opt={}){
 }
 const cnum=v=>v==null||isNaN(v)?'':String(Math.round(v*100)/100).replace('.',',');
 function csvAll(){
-  const L=[['Jahr','Monat','Stichtag','Zähler PV-Erzeugung','Zähler Einspeisung','Zähler Netzbezug','Produziert kWh','Eigenstrom kWh','Verkauft kWh','Verbrauch kWh','Differenz abz. Eigenstrom kWh','Quelle']];
+  const L=[['Jahr','Monat','Stichtag','Zähler PV-Erzeugung','Zähler Einspeisung','Zähler Netzbezug','Produziert kWh','Eigenstrom kWh','Verkauft kWh','Verbrauch kWh','Bezug minus Verkauf kWh','Quelle']];
   years().forEach(y=>monthRows(y).forEach(r=>{if(!r.k)return; const R=r.r||{},K=r.k; L.push([y,MONL[r.m-1],`${lastDay(y,r.m)}.${pad(r.m)}.${y}`,cnum(R.p),cnum(R.e),cnum(R.g),cnum(K.prod),cnum(K.self),cnum(K.feed),cnum(K.grid),cnum(K.net),r.src==='est'?'geschätzt':r.src==='entry'?'App':r.src==='edit'?'korrigiert':'Import']);}));
   return '﻿'+L.map(r=>r.map(c=>/[;"\n]/.test(String(c))?'"'+String(c).replace(/"/g,'""')+'"':c).join(';')).join('\r\n');
 }
@@ -1797,7 +1837,7 @@ function csvWater(){
   return '\ufeff'+L.map(r=>r.map(c=>/[;"\n]/.test(String(c))?'"'+String(c).replace(/"/g,'""')+'"':c).join(';')).join('\r\n');
 }
 function csvYears(){
-  const L=[['Jahr','Monate','Produziert kWh','Eigenstrom kWh','Verkauft kWh','Verbrauch kWh','Strompreis €/kWh','Vergütung €/kWh','Verbrauch/Geld €','Verkauf/Geld €','Rechnung €','Vorausgezahlt €','Guthaben (+) / Restschuld (−) €','Voraus Zahlung Folgejahr €/Monat','Voraus Guthaben Folgejahr €/Monat']];
+  const L=[['Jahr','Monate','Produziert kWh','Eigenstrom kWh','Verkauft kWh','Verbrauch kWh','Strompreis €/kWh','Vergütung €/kWh','Kosten Netzbezug €','Erlös Einspeisung €','Stromkosten €','Abschläge gezahlt €','Guthaben (+) / Nachzahlung (−) €','Richtwert Stromkosten Folgejahr €/Monat','Richtwert Einspeisung Folgejahr €/Monat']];
   years().forEach(y=>{const s=sumYear(y); if(!s.n)return; const m=money(y,s)||{t:{}}; L.push([y,s.n,cnum(s.prod),cnum(s.self),cnum(s.feed),s.hasGrid?cnum(s.grid):'',cnum(m.t.price),cnum(m.t.tariff),cnum(m.use),cnum(m.sell),cnum(m.bill),cnum(m.paid),cnum(m.credit),cnum(m.advPay),cnum(m.advCredit)]);});
   return '﻿'+L.map(r=>r.join(';')).join('\r\n');
 }
@@ -1844,7 +1884,7 @@ async function makePdf(y,waterOnly){
   function waterPage(){
     const Wd=waterStats(), p=Wd.p;
     page('Wasserverbrauch');
-    chart({labels:Wd.rows.map(r=>"'"+String(r.y).slice(2)),mode:'group',title:'Verbrauch pro Jahr',sub:`in m³ · ${p} Personen`,series:[{name:'m³ Verbrauch',color:C.water,values:Wd.rows.map(r=>r.use)},{name:'m³ pro Person',color:'#9CC9F2',values:Wd.rows.map(r=>r.use/p)}]},420);
+    chart({unit:'m³',labels:Wd.rows.map(r=>"'"+String(r.y).slice(2)),mode:'group',title:'Verbrauch pro Jahr',sub:`in m³ · ${p} Personen`,series:[{name:'m³ Verbrauch',color:C.water,values:Wd.rows.map(r=>r.use)},{name:'m³ pro Person',color:'#9CC9F2',values:Wd.rows.map(r=>r.use/p)}]},420);
     const v3=x=>x==null?'':nf(x,x%1?2:0); const rows=[];
     Wd.rows.forEach(r=>{rows.push([String(r.y),r.from?'ab '+r.from:'31.12.'+r.y,v3(r.read),nf(r.use,2),nf(r.total,2),nf(r.use/p,2)]);
       (r.parts||[]).forEach(([l,rd,u])=>rows.push(['   '+l,'',v3(rd),v3(u),'','']));
@@ -1864,14 +1904,14 @@ async function makePdf(y,waterOnly){
   K.forEach(([c,l,v],i)=>{const x=M+i*(kw+20); ctx.fillStyle='#F5F5F2'; ctx.fillRect(x,cy,kw,120); ctx.fillStyle=c; ctx.fillRect(x,cy,8,120); ctx.fillStyle='#62696E'; ctx.font=F(500,18); ctx.fillText(l,x+24,cy+34); ctx.fillStyle='#16191B'; ctx.font=F(700,44,'-apple-system'); ctx.fillText(kwh(v)+' kWh',x+24,cy+90);});
   cy+=150; ctx.fillStyle='#62696E'; ctx.font=F(400,18); ctx.fillText(`${s.n} von 12 Monaten erfasst${s.autarky!=null?` · Autarkie ${nf(s.autarky*100,0)} %`:''}${s.selfRate!=null?` · Eigenverbrauchsquote ${nf(s.selfRate*100,0)} %`:''}`,M,cy); cy+=50;
   if(m){
-    h('Zahlungen / Vorauszahlungen'); cy+=10;
+    h('Kosten und Abschläge'); cy+=10;
     table(['Position','Betrag'],[
-      [`Verbrauch/Geld (${kwh(s.grid)} kWh × ${priceTxt(y,'price')}${m.fee?' + Grundpreis':''})`,eur(m.use)],
-      ...(PV()?[[`Verkauf/Geld (${kwh(s.feed)} kWh × ${priceTxt(y,'tariff')})`,'− '+eur(m.sell)]]:[]),
-      ['Rechnung',eur(m.bill)],[s.done?'Vorausgezahlt':`Vorausgezahlt (${m.cov} von ${m.len} Monaten)`,m.prepaid==null?'–':eur(m.paid)],
-      [m.credit==null?'Guthaben / Restschuld':m.credit>=0?'Guthaben':'Restschuld',m.credit==null?'–':eur(Math.abs(m.credit))],
-      [`Voraus Zahlung ${y+1} pro Monat`,eur(m.advPay)],...(PV()?[[`Voraus Guthaben ${y+1} pro Monat`,eur(m.advCredit)]]:[])],{rh:38});
-    if(m.proj){ctx.fillStyle='#62696E'; ctx.font=F(400,18); ctx.fillText(`Prognose zum 31.12. (restliche Monate wie Vorjahr): Rechnung ≈ ${eur(m.proj.bill)}${m.proj.credit!=null?`, ${m.proj.credit>=0?'Guthaben':'Restschuld'} ≈ ${eur(Math.abs(m.proj.credit))}`:''}`,M,cy); cy+=40;}
+      [`Netzbezug (${kwh(s.grid)} kWh × ${priceTxt(y,'price')}${m.fee?' + Grundpreis':''})`,eur(m.use)],
+      ...(PV()?[[`Einspeisung (${kwh(s.feed)} kWh × ${priceTxt(y,'tariff')})`,'− '+eur(m.sell)]]:[]),
+      ['Stromkosten',eur(m.bill)],[s.done?'Abschläge gezahlt':`Abschläge gezahlt (${m.cov} von ${m.len} Monaten)`,m.prepaid==null?'–':eur(m.paid)],
+      [m.credit==null?'Guthaben / Nachzahlung':m.credit>=0?'Guthaben':'Nachzahlung',m.credit==null?'–':eur(Math.abs(m.credit))],
+      [`Richtwert Stromkosten ${y+1} pro Monat`,eur(m.advPay)],...(PV()?[[`Richtwert Einspeisung ${y+1} pro Monat`,eur(m.advCredit)]]:[])],{rh:38});
+    if(m.proj){ctx.fillStyle='#62696E'; ctx.font=F(400,18); ctx.fillText(`Prognose zum 31.12. (${m.proj.typ?'typischer Jahresverlauf':'restliche Monate wie Vorjahr'}): Kosten ≈ ${eur(m.proj.bill)}${m.proj.credit!=null?`, ${m.proj.credit>=0?'Guthaben':'Nachzahlung'} ≈ ${eur(Math.abs(m.proj.credit))}`:''}`,M,cy); cy+=40;}
   }
   const sp=s.n?[...yearSpecs(y,s),...(PV()?[]:moneySpecs(y,s))]:[];
   if(sp[0]) chart(sp[0], H-cy-110>360?Math.min(520,H-cy-110):420);
@@ -2016,12 +2056,12 @@ function aiDocShow(o){
   sheet(`<h2>Aus dem Dokument gelesen</h2><p class="note" style="margin-top:0">${esc([o.anbieter,isDay(o.zeitraum_von)&&isDay(o.zeitraum_bis)?fmtD(o.zeitraum_von)+' bis '+fmtD(o.zeitraum_bis):''].filter(Boolean).join(' · '))}${o.hinweis?'<br>'+esc(String(o.hinweis).slice(0,300)):''}</p>
    ${L.length?`<div class="card" style="margin-bottom:12px"><h2 style="font-size:18px">Rechnung geprüft</h2>${L.map(r=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${r.bad?'⚠':'✅'} ${esc(r.t)}</b><br><span class="muted">Rechnung ${fmt(r.inv,r.u)} · App ${fmt(r.own,r.u)}${r.bad?` · <b style="color:var(--neg)">Unterschied ${r.d>0?'+':'−'}${fmt(Math.abs(r.d),r.u)}</b>`:''}</span></div>`).join('')}<p class="note" style="margin-bottom:0">Kleine Abweichungen sind normal, wenn der Versorger an einem anderen Tag abgelesen oder geschätzt hat.</p></div>`:o.art==='abrechnung'?'<p class="note">Für den Rechnungszeitraum fehlen eigene Zählerstände. Ein Vergleich ist nicht möglich.</p>':''}
    <h2 style="font-size:18px">Tarif übernehmen</h2><p class="note" style="margin-top:0">Bitte mit dem Dokument vergleichen. Leere Felder bleiben unverändert.</p>
-   <div class="form2"><label class="f">Gültig ab (Monat)<input type="month" id="adM" value="${ab}"></label><label class="f">Arbeitspreis €/kWh<input id="adP" inputmode="decimal" value="${c(pr!=null?pr/100:null)}"></label>
+   <div class="form2"><label class="f">Gültig ab (Monat)${monSel('adM',ab,36,12)}</label><label class="f">Arbeitspreis €/kWh<input id="adP" inputmode="decimal" value="${c(pr!=null?pr/100:null)}"></label>
    <label class="f">Grundpreis €/Jahr<input id="adF" inputmode="decimal" value="${c(n('grundpreis_eur_jahr'))}"></label>${PV()?`<label class="f">Vergütung €/kWh<input id="adT" inputmode="decimal" value="${c(n('einspeiseverguetung_ct_kwh')!=null?n('einspeiseverguetung_ct_kwh')/100:null)}"></label>`:''}
    <label class="f">Abschlag €/Monat<input id="adA" inputmode="decimal" value="${c(n('abschlag_eur_monat'))}"></label></div>
    <div class="actions sticky"><button class="btn" id="adOk">Tarif übernehmen</button><button class="btn ghost" id="aiX">Schließen</button></div>`);
   $('#aiX').onclick=closeModal;
-  $('#adOk').onclick=()=>{ const m=$('#adM').value, p=pnum($('#adP').value), f=pnum($('#adF').value), t=$('#adT')?pnum($('#adT').value):null, a=pnum($('#adA').value);
+  $('#adOk').onclick=()=>{ const m=$('#adM').value, p=ppr($('#adP').value), f=pnum($('#adF').value), t=$('#adT')?ppr($('#adT').value):null, a=pnum($('#adA').value);
     if(!/^\d{4}-\d\d$/.test(m)){ toast('Bitte Monat wählen'); return; } if(+m.slice(0,4)<+LOCK.slice(0,4)&&!S.unlock){ toast('Ältere Jahre sind geschützt (Optionen → Bearbeiten erlauben)'); return; } if([p,t].some(v=>v!=null&&(v<0||v>3))){ toast('Preis in Euro eintragen, z. B. 0,32'); return; } if([p,f,t,a].every(v=>v==null)){ toast('Es ist nichts eingetragen'); return; }
     setPrice(m,{price:p,fee:f,tariff:t}); if(a!=null){ const y=+m.slice(0,4), mo=+m.slice(5), T=S.tariffs[y]=S.tariffs[y]||{}, old=tariff(y).prepaid; T.prepaid=Math.round((mo===1||old==null?a*12:old*(mo-1)/12+a*(13-mo))*100)/100; }
     if(o.anbieter&&!S.settings.supplier) S.settings.supplier=String(o.anbieter).slice(0,80); if(o.kundennummer&&!S.settings.customer) S.settings.customer=String(o.kundennummer).slice(0,40);
@@ -2032,7 +2072,7 @@ $('#aiDocIn').addEventListener('change',e=>{ const f=[...e.target.files]; e.targ
 /* Fragen und Berichte: nur zusammengefasste Zahlen, keine Namen, Adressen oder Nummern */
 function aiData(){
   const r1=v=>v==null?null:Math.round(v*100)/100, ys=years().filter(y=>sumYear(y).n), out={heute:new Date().toISOString().slice(0,10),einheiten:'kWh, EUR, Wasser m3',photovoltaik:PV(),personen:+S.settings.persons||null,jahre:[],monate:[],wasser:WATER()?waterRows().map(r=>({jahr:r.y,m3:r1(r.use)})):[]};
-  ys.forEach(y=>{ const s=sumYear(y), m=money(y,s), t=tariff(y); out.jahre.push({jahr:y,vollstaendig:!!s.done,monate_erfasst:s.n,netzbezug:s.hasGrid?r1(s.grid):null,...(PV()?{erzeugt:r1(s.prod),eigenverbrauch:r1(s.self),verkauft:r1(s.feed),autarkie_prozent:s.autarky!=null?Math.round(s.autarky*100):null}:{}),preis_kwh:t.price,verguetung_kwh:t.tariff,...(m?{kosten_netzbezug:r1(m.use),erloes_verkauf:r1(m.sell),rechnung:r1(m.bill),abschlaege_bisher:r1(m.paid),guthaben_plus_restschuld_minus:r1(m.credit),prognose_31_12:m.proj?{netzbezug:r1(m.proj.grid),rechnung:r1(m.proj.bill),guthaben_plus_restschuld_minus:r1(m.proj.credit)}:null}:{})}); });
+  ys.forEach(y=>{ const s=sumYear(y), m=money(y,s), t=tariff(y); out.jahre.push({jahr:y,vollstaendig:!!s.done,monate_erfasst:s.n,netzbezug:s.hasGrid?r1(s.grid):null,...(PV()?{erzeugt:r1(s.prod),eigenverbrauch:r1(s.self),verkauft:r1(s.feed),autarkie_prozent:s.autarky!=null?Math.round(s.autarky*100):null}:{}),preis_kwh:t.price,verguetung_kwh:t.tariff,...(m?{kosten_netzbezug:r1(m.use),erloes_verkauf:r1(m.sell),rechnung:r1(m.bill),abschlaege_bisher:r1(m.paid),guthaben_plus_nachzahlung_minus:r1(m.credit),prognose_31_12:m.proj?{netzbezug:r1(m.proj.grid),rechnung:r1(m.proj.bill),guthaben_plus_nachzahlung_minus:r1(m.proj.credit)}:null}:{})}); });
   ys.slice(-4).forEach(y=>monthRows(y).forEach(r=>{ if(r.k) out.monate.push({monat:r.key,netzbezug:r1(r.k.grid),...(PV()?{erzeugt:r1(r.k.prod),eigenverbrauch:r1(r.k.self),verkauft:r1(r.k.feed)}:{}),...(r.src==='est'?{geschaetzt:true}:{})}); }));
   return out; }
 async function aiAsk(q,label){
@@ -2057,10 +2097,10 @@ function renderKi(){
   $('#kiQ').value=typed;
 }
 $('#v-ki').addEventListener('click',async e=>{ const b=e.target.closest('[data-ki]'); if(!b) return; const k=b.dataset.ki;
-  if(k==='set'){ go('einstellungen'); setTimeout(()=>{ $('#aiCard').scrollIntoView({block:'start'}); scrollBy(0,-80); },60); }
+  if(k==='set'){ go('einstellungen'); setTimeout(()=>{ $('#aiCard').open=true; $('#aiCard').scrollIntoView({block:'start'}); scrollBy(0,-80); },60); }
   if(k==='ask'){ const q=$('#kiQ').value; if(!q.trim()){ toast('Bitte eine Frage eintippen'); return; } $('#kiQ').value=''; aiAsk(q); }
   if(k==='mon') aiAsk('Schreib einen kurzen Bericht über den letzten erfassten Monat: Verbrauch, Erzeugung, Vergleich mit dem Vorjahresmonat, Kosten und Stand der Abschläge.','Monatsbericht');
-  if(k==='jahr') aiAsk(`Schreib einen Jahresbericht für ${b.dataset.y} in einfachen Worten: wichtigste Zahlen, Vergleich mit den Jahren davor, bestes und schwächstes Ergebnis, Rechnung und Guthaben oder Restschuld.`,'Jahresbericht '+b.dataset.y);
+  if(k==='jahr') aiAsk(`Schreib einen Jahresbericht für ${b.dataset.y} in einfachen Worten: wichtigste Zahlen, Vergleich mit den Jahren davor, bestes und schwächstes Ergebnis, Rechnung und Guthaben oder Nachzahlung.`,'Jahresbericht '+b.dataset.y);
   if(k==='auf') aiAsk('Welche Werte sind auffällig? Prüfe Sprünge zum Vorjahresmonat, schwache Solarmonate und Kosten. Nenne höchstens fünf Punkte.','Auffälligkeiten');
   if(k==='spar') aiAsk('Wo zeigen die Zahlen Möglichkeiten zu sparen, zum Beispiel mehr eigenen Solarstrom nutzen oder einen passenderen Abschlag? Nenne höchstens fünf konkrete Punkte.','Wo kann ich sparen?');
   if(k==='doc') $('#aiDocIn').click();
@@ -2077,7 +2117,7 @@ function applyCfg(){
   if(!ACTIVE().includes($('#xMeter').value)) $('#xMeter').value='g';
 }
 function go(v){if((v==='solar'&&!PV())||(v==='wasser'&&!WATER())||(v==='ki'&&NATIVE)) v='jahr'; view=VIEWS.includes(v)?v:'jahr'; VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===view));
-  document.querySelectorAll('[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+  document.querySelectorAll('[data-v]').forEach(a=>{ a.classList.toggle('on',a.dataset.v===view); a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'); });
   $('#years').style.display=view==='jahr'?'flex':'none'; if(view==='jahr') renderYears(); tipOn=null;
   if(location.hash.slice(1)!==view) history.replaceState(null,'','#'+view);
   renderView(); window.scrollTo(0,0);}
@@ -2087,8 +2127,11 @@ function labelCharts(){ document.querySelectorAll('canvas').forEach(c=>{ if(c.id
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 document.querySelectorAll('[data-v]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); go(a.dataset.v);}));
 $('#years').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; curYear=+b.dataset.y; renderYears(); renderYear();});
+$('#chTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ch]'); if(!b)return; chSel=b.dataset.ch; tipOn=null; renderYear(); labelCharts(); const n=$(`#chTabs [data-ch="${chSel}"]`); n&&n.focus({preventScroll:true});});
+matchMedia('(max-width:699px)').addEventListener?.('change',()=>{ if(view==='jahr'){ renderYear(); labelCharts(); } });
 $('#mTable').addEventListener('click',e=>{const tr=e.target.closest('tr.click'); if(tr) openEdit(tr.dataset.key);});
-$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+const zu=()=>{ const b=$('#modal').classList.contains('on')&&($('#sheet').querySelector('#wzX,#aNo,#spX,#apX,#ocrX,#vwX,#shX,#pcX,#aiX,#bpX,#bfX,#klX,#docX,#edClose,#mnoX,#imN,#phX')); if(b) b.click(); };          // Rand antippen oder Escape = Abbrechen, nie mitten in einem Schritt ohne Abbruch
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')zu();}); addEventListener('keydown',e=>{ if(e.key==='Escape') zu(); });
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]'); if(!a)return;
   if(a.dataset.act==='csv') download('Stromstand_Monatswerte_alle_Jahre.csv',csvAll());
   if(a.dataset.act==='csvy') download('Stromstand_Jahresuebersicht.csv',csvYears());
@@ -2135,7 +2178,7 @@ $('#xSave').addEventListener('click',()=>{
   save(); fillEvent(null); renderEntry(); toast('Sondereintrag gespeichert');});
 function lastBefore(x,date){
   if(x==='w'){let r=null; waterRows().forEach(w=>{const d=w.y+'-12-31'; if(d<date&&w.read!=null) r={v:w.read,date:d};}); return r;}
-  let k=date.slice(0,7); k=prevKey(k); for(let i=0;i<300;i++){const r=readingAt(k); if(r&&r[x]!=null) return {v:r[x],date:endDate(k)}; k=prevKey(k); if(k<'2014-06')break;} return null;
+  let k=date.slice(0,7); k=prevKey(k); for(let i=0;i<300;i++){const r=readingAt(k); if(r&&r[x]!=null) return {v:r[x],date:endDate(k)}; k=prevKey(k); if(k<'2000-01')break;} return null;
 }
 $('#xMeter').addEventListener('change',()=>{if(!xEdit) $('#xOldNo').value=S.settings[MKEY[$('#xMeter').value]]||'';});
 $('#mtrs').addEventListener('click',e=>{
@@ -2151,9 +2194,9 @@ $('#xList').addEventListener('click',e=>{const b=e.target.closest('[data-xedit]'
   fillEvent(ev); ($('#dSonder').open=true,$('#sonder')).scrollIntoView({behavior:'smooth'});
   $('#xCancel').hidden=false; addDelBtn();});
 // Einstellungen
-$('#setForm').addEventListener('submit',e=>{e.preventDefault(); const f=e.target; for(const k of Object.keys(S.settings)) if(f.elements[k]) S.settings[k]=f.elements[k].value.trim(); S.settings.persons=+S.settings.persons||4; save(); toast('Daten gespeichert');});
+$('#setForm').addEventListener('submit',e=>{e.preventDefault(); const f=e.target; for(const k of Object.keys(S.settings)) if(f.elements[k]) S.settings[k]=f.elements[k].value.trim(); S.settings.persons=+S.settings.persons||2; save(); toast('Daten gespeichert');});
 $('#unlock').addEventListener('change',e=>{S.unlock=e.target.checked; save(); renderSettings(); toast(S.unlock?'Historische Werte freigeschaltet':'Historische Werte geschützt');});
-$('#tarSave').addEventListener('click',()=>{document.querySelectorAll('#tarTable input:not([disabled])').forEach(i=>{const y=i.dataset.ty,f=i.dataset.tf,v=pnum(i.value); const base=SEED.y[y]; S.tariffs[y]=S.tariffs[y]||{};
+$('#tarSave').addEventListener('click',()=>{document.querySelectorAll('#tarTable input:not([disabled])').forEach(i=>{const y=i.dataset.ty,f=i.dataset.tf,v=f==='price'||f==='tariff'?ppr(i.value):pnum(i.value); const base=SEED.y[y]; S.tariffs[y]=S.tariffs[y]||{};
   const orig=base?(f==='fee'?0:base[f]):undefined; if(v==null||v===orig) delete S.tariffs[y][f]; else S.tariffs[y][f]=v;}); save(); renderSettings(); toast('Tarife gespeichert');});
 // Bei aktiver App-Sperre werden Sicherungen verschlüsselt (gleicher Schlüssel, öffnen mit Passwort oder Wiederherstellungscode)
 // Abgleich-Passwort (gsync) kommt nie in Sicherungen
@@ -2192,7 +2235,7 @@ $('#cYears').addEventListener('click',e=>{const b=e.target.closest('[data-yr]');
   renderCompare();});
 // Hinweise
 $('#alerts').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return;
-  if(b.dataset.due){go('erfassen'); renderEntry(b.dataset.due);} else if(b.dataset.wdue){go('wasser'); $('#wYear').value=b.dataset.wdue; fillWater();} else if(b.dataset.go){go(b.dataset.go);} else if(b.hasAttribute('data-backup')) backupNow(); else if(b.hasAttribute('data-est')){ const n=estimateGaps(); save(); renderAll(); toast(n+(n===1?' Monat':' Monate')+' geschätzt und gekennzeichnet'); } else if(b.dataset.seen){ S.cfg.seen=(S.cfg.seen||[]).concat(b.dataset.seen).slice(-24); save(); renderAlerts(); } else if(b.dataset.rep){ const y=+b.dataset.rep; b.disabled=true; toast('PDF wird erstellt …'); makePdf(y).then(p=>download(`Stromstand_Jahresbericht_${y}.pdf`,p,{sheet:true})).then(ok=>{ if(ok){ S.cfg.rep=y; save(); } renderAlerts(); }).catch(()=>{ b.disabled=false; toast('PDF konnte nicht erstellt werden'); }); }});
+  if(b.hasAttribute('data-demo')) endDemo(); else if(b.dataset.due){go('erfassen'); renderEntry(b.dataset.due);} else if(b.dataset.wdue){go('wasser'); $('#wYear').value=b.dataset.wdue; fillWater();} else if(b.dataset.go){go(b.dataset.go);} else if(b.hasAttribute('data-backup')) backupNow(); else if(b.hasAttribute('data-est')){ const n=estimateGaps(); save(); renderAll(); toast(n+(n===1?' Monat':' Monate')+' geschätzt und gekennzeichnet'); } else if(b.dataset.seen){ S.cfg.seen=(S.cfg.seen||[]).concat(b.dataset.seen).slice(-24); save(); renderAlerts(); } else if(b.dataset.rep){ const y=+b.dataset.rep; b.disabled=true; toast('PDF wird erstellt …'); makePdf(y).then(p=>download(`Stromstand_Jahresbericht_${y}.pdf`,p,{sheet:true})).then(ok=>{ if(ok){ S.cfg.rep=y; save(); } renderAlerts(); }).catch(()=>{ b.disabled=false; toast('PDF konnte nicht erstellt werden'); }); }});
 // Verschlüsselte Sicherung: Passwort oder Wiederherstellungscode der Sicherung abfragen
 function askBackupPw(enc){return new Promise(res=>{
   sheet(`<h2>Verschlüsselte Sicherung</h2><p class="note" style="margin-top:0">Diese Sicherung wurde mit App-Sperre erstellt. Gib das Passwort ein, das beim Erstellen galt – oder den Wiederherstellungscode.</p>
@@ -2212,6 +2255,7 @@ function cleanImport(o){ const num=v=>typeof v==='number'&&isFinite(v)?v:null, m
 async function importFile(e){const f=e.target.files[0]; if(!f)return; try{let o=JSON.parse(await f.text());
   if(o&&o.stromstand==='enc'){ o=await askBackupPw(o); if(!o){e.target.value=''; return;} }
   if(o.v!==1||!o.entries||typeof o.entries!=='object') throw 0; cleanImport(o);
+  const nO=Object.keys(o.entries).length, nS=Object.keys(S.entries).length; if(nS&&!S.demo&&!await new Promise(r=>{ sheet(`<h2>Sicherung laden?</h2><p>Auf diesem Gerät sind ${nS} eigene Monate gespeichert, in der Sicherung ${nO}. Die Daten auf dem Gerät werden ersetzt.</p><div class="actions"><button class="btn red" id="imY">Ersetzen</button><button class="btn ghost" id="imN">Abbrechen</button></div>`); $('#imY').onclick=()=>{closeModal(); r(true);}; $('#imN').onclick=()=>{closeModal(); r(false);}; $('#modal').addEventListener('click',q=>{ if(q.target.id==='modal') r(false); },{once:true}); })){ e.target.value=''; return; }
   if(o.photos){ for(const [k,d] of Object.entries(o.photos)){ try{const b=await (await fetch(d)).blob(); await IDB.pput(k,b); PHOTOS.add(k);}catch(_){} } delete o.photos; }
   if(!o.seed&&S.seed) o.seed=S.seed; o.events=Array.isArray(o.events)?o.events:[];
   S.events.filter(e=>e.hist).forEach(h=>{if(!o.events.some(e=>e.id===h.id)) o.events.push(h);});
@@ -2227,7 +2271,7 @@ document.fonts&&document.fonts.ready.then(()=>charts.forEach((_,c)=>paint(c)));
 
 if(innerWidth>=900) $('#dMonths').open=true;
 renderYears(); go(location.hash.slice(1)||'jahr');
-try{ if(sessionStorage.getItem('ss_selftest')==='1') window.__T={get S(){return S},set S(v){S=v},save:()=>save(),get PHOTOS(){return PHOTOS},IDB,money:y=>money(y,sumYear(y)),renderAll:()=>renderAll(),SEED:()=>SEED,LOCK:()=>LOCK}; }catch(e){}   // nur für automatische Tests
+try{ if(sessionStorage.getItem('ss_selftest')==='1') window.__T={get S(){return S},set S(v){S=v},save:()=>save(),get PHOTOS(){return PHOTOS},IDB,money:y=>money(y,sumYear(y)),sum:y=>sumYear(y),pnum,ppr,demo:()=>loadDemo(),water:()=>waterStats(),est:()=>estimateGaps(),renderAll:()=>renderAll(),SEED:()=>SEED,LOCK:()=>LOCK}; }catch(e){}   // nur für automatische Tests
 if(!gdPre()) loadLocal().then(()=>{renderAll(); GD.snap=null; gdTrack(); const gdNew=gdOn()&&!S.setupDone; if(!S.setupDone&&!Object.keys(S.entries).length&&!gdNew&&!dataGone) openWizard(1); if(NATIVE) scheduleReminders(); if(gdOn()) gdKick(GD.fresh||gdNew?300:2500);});
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:'){ navigator.serviceWorker.register('sw.js').then(reg=>{
   reg.addEventListener('updatefound',()=>{const w=reg.installing; w&&w.addEventListener('statechange',()=>{ if(w.state==='installed'&&navigator.serviceWorker.controller) toast('Update geladen – beim nächsten Start aktiv'); });});
