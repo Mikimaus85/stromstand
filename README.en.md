@@ -2,7 +2,7 @@
 
 **Electricity, solar and water at a glance: record meter readings, see costs and yields, compare years. Offline, no account.**
 
-Version 1.8.0 · App language: German · iPhone, iPad, Android, computer · [Deutsch](README.md)
+Version 1.8.1 · App language: German · iPhone, iPad, Android, computer · [Deutsch](README.md)
 
 [**Open the app**](https://mikimaus85.github.io/stromstand/) · [Product page](https://mikimaus85.github.io/stromstand/werbung.html)
 

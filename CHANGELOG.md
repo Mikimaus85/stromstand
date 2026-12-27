@@ -1,5 +1,10 @@
 # Änderungen / Changelog
 
+## 1.8.1 (27.12.2026)
+
+- iPhone: Der leere Streifen unter der Menüleiste ist weg
+- Neue Versionen melden sich mit „Jetzt laden“
+
 ## 1.8.0 (27.12.2026)
 
 **Neu**

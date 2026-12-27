@@ -1,11 +1,11 @@
 // Stromstand – Offline-Cache. Bei jedem Update VERSION erhöhen.
-const VERSION = 'stromstand-v17';
+const VERSION = 'stromstand-v18';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   './hilfe.html', './datenschutz.html', './impressum.html', './nutzungsbedingungen.html', './anbieter.js', './werbung.html', './icon-32.png', './erinnerung.ics', './erinnerung-wasser.ics'];
 const RUNTIME = 'stromstand-ocr-2';   // Texterkennung: große Dateien, erst bei Bedarf laden und dann behalten
 const OCR = /\/(tesseract[\w.-]*\.js|worker\.min\.js|eng\.traineddata\.gz)$/;
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('stromstand') && k !== VERSION && k !== RUNTIME).map(k => caches.delete(k)))).then(() => self.clients.claim()));

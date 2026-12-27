@@ -28,6 +28,8 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
+/* iOS 26 (WebKit 301108): kurze Seiten bekommen sonst eine zu niedrige Fläche, unter der Menüleiste bleibt ein leerer Streifen */
+@media(display-mode:standalone){html,body{min-height:100vh;box-sizing:border-box}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(76px + var(--safeB))}
 .num,.big,td.n,th.n{font-family:-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 header{background:var(--head);color:#fff;padding:calc(10px + var(--safeT)) max(4vw,14px) 0;position:sticky;top:0;z-index:20}
@@ -485,7 +487,7 @@ summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-rad
 const EMPTY_SEED={y:{},y2014:[],water:[]};
 let SEED = EMPTY_SEED;
 let LOCK = '2026-12';                 // ab hier frei erfassbar (wird aus den Daten berechnet)
-const APP_VERSION='1.8.0';
+const APP_VERSION='1.8.1';
 const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const MONL = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const C = {prod:'#F2B705',self:'#F26B21',feed:'#1B9AAA',grid:'#5B5FC7',net:'#9AA3A8',water:'#2E86DE'};
@@ -952,7 +954,7 @@ function solarSpecs(){
 
 /* ---------- Ansichten ---------- */
 let curYear=Math.min(maxYear(), new Date().getFullYear());
-let view='jahr';
+let view='jahr', UPD=false;
 function renderYears(){
   $('#years').innerHTML=years().map(y=>`<button data-y="${y}" class="${y===curYear?'on':''}">${y}</button>`).join('');
   const L=$('#years'), on=$('#years .on'); if(on&&L.clientWidth) L.scrollLeft=on.offsetLeft-L.offsetLeft-(L.clientWidth-on.offsetWidth)/2;
@@ -1701,7 +1703,7 @@ function missingKeys(){const due=dueKey(), out=[]; let k=LOCK; for(let i=0;i<240
 let PHOTOS=new Set();
 function renderAlerts(){
   $('#noSeed').hidden=!!(S.setupDone||Object.keys(S.entries).length); if(dataGone) $('#noSeed span').textContent='Auf diesem Gerät waren schon Daten, jetzt fehlen sie. Bitte lade deine letzte Sicherung oder richte den Abgleich ein.';
-  const miss=S.demo?[]:missingKeys(); const A=[]; if(S.demo) A.push('<div class="alert demo"><span>Du siehst Musterdaten. Probiere alles aus.</span><button class="btn" data-demo>Eigene Daten eintragen</button></div>');
+  const miss=S.demo?[]:missingKeys(); const A=[]; if(UPD) A.push('<div class="alert soft"><span>Eine neue Version von Stromstand ist da</span><button class="btn" data-upd>Jetzt laden</button></div>'); if(S.demo) A.push('<div class="alert demo"><span>Du siehst Musterdaten. Probiere alles aus.</span><button class="btn" data-demo>Eigene Daten eintragen</button></div>');
   document.querySelectorAll('[data-dot]').forEach(d=>d.classList.toggle('on',miss.length>0));
   if(miss.length){const k=miss[0]; A.push(`<div class="alert"><span>${miss.length>1?miss.length+' Ablesungen offen – zuerst ':'Ablesung fällig: '}Stand zum ${fmtD(endDate(k))}</span><button class="btn" data-due="${k}">Jetzt eintragen</button></div>`);}
   const gaps=realGaps().flatMap(g=>g.g).filter(k=>!S.entries[k]);
@@ -2277,7 +2279,7 @@ $('#cYears').addEventListener('click',e=>{const b=e.target.closest('[data-yr]');
   renderCompare();});
 // Hinweise
 $('#alerts').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return;
-  if(b.hasAttribute('data-demo')) endDemo(); else if(b.dataset.due){go('erfassen'); renderEntry(b.dataset.due);} else if(b.dataset.wdue){go('wasser'); $('#wYear').value=b.dataset.wdue; fillWater();} else if(b.dataset.go){go(b.dataset.go);} else if(b.hasAttribute('data-backup')) backupNow(); else if(b.hasAttribute('data-est')){ const n=estimateGaps(); save(); renderAll(); toast(n+(n===1?' Monat':' Monate')+' geschätzt und gekennzeichnet'); } else if(b.dataset.seen){ S.cfg.seen=(S.cfg.seen||[]).concat(b.dataset.seen).slice(-24); save(); renderAlerts(); } else if(b.dataset.rep){ const y=+b.dataset.rep; b.disabled=true; toast('PDF wird erstellt …'); makePdf(y).then(p=>download(`Stromstand_Jahresbericht_${y}.pdf`,p,{sheet:true})).then(ok=>{ if(ok){ S.cfg.rep=y; save(); } renderAlerts(); }).catch(()=>{ b.disabled=false; toast('PDF konnte nicht erstellt werden'); }); }});
+  if(b.hasAttribute('data-upd')) location.reload(); else if(b.hasAttribute('data-demo')) endDemo(); else if(b.dataset.due){go('erfassen'); renderEntry(b.dataset.due);} else if(b.dataset.wdue){go('wasser'); $('#wYear').value=b.dataset.wdue; fillWater();} else if(b.dataset.go){go(b.dataset.go);} else if(b.hasAttribute('data-backup')) backupNow(); else if(b.hasAttribute('data-est')){ const n=estimateGaps(); save(); renderAll(); toast(n+(n===1?' Monat':' Monate')+' geschätzt und gekennzeichnet'); } else if(b.dataset.seen){ S.cfg.seen=(S.cfg.seen||[]).concat(b.dataset.seen).slice(-24); save(); renderAlerts(); } else if(b.dataset.rep){ const y=+b.dataset.rep; b.disabled=true; toast('PDF wird erstellt …'); makePdf(y).then(p=>download(`Stromstand_Jahresbericht_${y}.pdf`,p,{sheet:true})).then(ok=>{ if(ok){ S.cfg.rep=y; save(); } renderAlerts(); }).catch(()=>{ b.disabled=false; toast('PDF konnte nicht erstellt werden'); }); }});
 // Verschlüsselte Sicherung: Passwort oder Wiederherstellungscode der Sicherung abfragen
 function askBackupPw(enc){return new Promise(res=>{
   sheet(`<h2>Verschlüsselte Sicherung</h2><p class="note" style="margin-top:0">Diese Sicherung wurde mit App-Sperre erstellt. Gib das Passwort ein, das beim Erstellen galt – oder den Wiederherstellungscode.</p>
@@ -2317,7 +2319,7 @@ renderYears(); go(location.hash.slice(1)||'jahr');
 try{ if(sessionStorage.getItem('ss_selftest')==='1') window.__T={get S(){return S},set S(v){S=v},save:()=>save(),get PHOTOS(){return PHOTOS},IDB,money:y=>money(y,sumYear(y)),sum:y=>sumYear(y),pnum,ppr,demo:()=>loadDemo(),water:()=>waterStats(),est:()=>estimateGaps(),renderAll:()=>renderAll(),SEED:()=>SEED,LOCK:()=>LOCK}; }catch(e){}   // nur für automatische Tests
 if(!gdPre()) loadLocal().then(()=>{renderAll(); pointDaily().then(renderPts); GD.snap=null; gdTrack(); const gdNew=gdOn()&&!S.setupDone; if(!S.setupDone&&!Object.keys(S.entries).length&&!gdNew&&!dataGone) openWizard(1); if(NATIVE) scheduleReminders(); if(gdOn()) gdKick(GD.fresh||gdNew?300:2500);});
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:'){ navigator.serviceWorker.register('sw.js').then(reg=>{
-  reg.addEventListener('updatefound',()=>{const w=reg.installing; w&&w.addEventListener('statechange',()=>{ if(w.state==='installed'&&navigator.serviceWorker.controller) toast('Update geladen – beim nächsten Start aktiv'); });});
+  reg.addEventListener('updatefound',()=>{const w=reg.installing; w&&w.addEventListener('statechange',()=>{ if(w.state==='installed'&&navigator.serviceWorker.controller) { UPD=true; const L=$('#lockScr'); if(!L.hidden&&!$('#lkPw').value&&!$('#rcCode').value) location.reload(); else { renderAlerts(); toast('Neue Version geladen'); } } });});
 }).catch(()=>{}); }
 }
 </script>
