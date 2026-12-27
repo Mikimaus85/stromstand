@@ -1,0 +1,32 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.6",
+ "version": 1,
+ "serialNumber": "urn:uuid:9f68ad21-3b1b-41d8-a860-38c891165f21",
+ "metadata": {
+  "timestamp": "2026-12-27T12:00:00Z",
+  "component": {
+   "type": "application",
+   "name": "Stromstand",
+   "version": "1.8.2"
+  },
+  "supplier": {
+   "name": "Miroslav Bojanic"
+  }
+ },
+ "components": [
+  {
+   "type": "library",
+   "name": "tesseract.js-core",
+   "version": "5.1.1",
+   "purl": "pkg:npm/tesseract.js-core@5.1.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  }
+ ]
+}

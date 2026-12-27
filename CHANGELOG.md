@@ -1,5 +1,12 @@
 # Änderungen / Changelog
 
+## 1.8.2 – 27.12.2026
+
+**Neu**
+- Google-Abgleich ohne eigene Client-ID möglich, sobald der Anbieter seine in `anbieter.js` einträgt.
+- Stückliste aller Bausteine (`sbom.json`).
+- Nutzungsbedingungen um Updates ergänzt.
+
 ## 1.8.1 (27.12.2026)
 
 - iPhone: Der leere Streifen unter der Menüleiste ist weg

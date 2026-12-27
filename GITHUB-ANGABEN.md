@@ -6,7 +6,7 @@
 - Website: `https://mikimaus85.github.io/stromstand/werbung.html`
 - Topics: `strom` `photovoltaik` `zaehlerstand` `wasser` `energie` `pwa` `offline-first` `solar` `meter-reading` `energy-monitoring`
 
-**Release:** Tag `v1.8.1` · Title `Stromstand 1.8.1`
+**Release:** Tag `v1.8.2` · Title `Stromstand 1.8.2`
 
 **Social preview** (Settings → General): `Vorschaubild_GitHub_1280x640.png` aus dem Werbe-Paket hochladen
 

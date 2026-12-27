@@ -2,7 +2,7 @@
 
 **Strom, Solar und Wasser im Blick: Zählerstände erfassen, Kosten und Erträge sehen, Jahre vergleichen. Offline und ohne Konto.**
 
-Version 1.8.1 · Deutsch · iPhone, iPad, Android, Rechner · [English](README.en.md)
+Version 1.8.2 · Deutsch · iPhone, iPad, Android, Rechner · [English](README.en.md)
 
 [**App öffnen**](https://mikimaus85.github.io/stromstand/) · [Werbeseite](https://mikimaus85.github.io/stromstand/werbung.html) · [Hilfe](https://mikimaus85.github.io/stromstand/hilfe.html) · [Datenschutz](https://mikimaus85.github.io/stromstand/datenschutz.html) · [Impressum](https://mikimaus85.github.io/stromstand/impressum.html)
 

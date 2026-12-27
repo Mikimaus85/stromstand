@@ -487,7 +487,7 @@ summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-rad
 const EMPTY_SEED={y:{},y2014:[],water:[]};
 let SEED = EMPTY_SEED;
 let LOCK = '2026-12';                 // ab hier frei erfassbar (wird aus den Daten berechnet)
-const APP_VERSION='1.8.1';
+const APP_VERSION='1.8.2';
 const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const MONL = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const C = {prod:'#F2B705',self:'#F26B21',feed:'#1B9AAA',grid:'#5B5FC7',net:'#9AA3A8',water:'#2E86DE'};
@@ -1425,12 +1425,12 @@ function renderGd(){
   if(gdOn()){ b.innerHTML=`<div id="gdst" class="secst" role="button" tabindex="0" style="cursor:pointer">${esc(gdStatusText())}</div>
     <div class="actions" style="margin-top:0"><button class="btn" id="gdNow">Jetzt abgleichen</button><button class="btn ghost" id="gdRe">Google neu verbinden</button><button class="btn ghost" id="gdOffB">Abgleich ausschalten</button><button class="btn ghost" id="gdWipeB">Ausschalten &amp; Daten in Drive löschen</button></div>
     <p class="note">Der Abgleich läuft automatisch beim Öffnen und kurz nach jeder Änderung, wenn Internet da ist. Die Daten liegen verschlüsselt im versteckten App-Ordner deines Google Drive; Google kann sie nicht lesen. Am besten einen Monat nicht auf zwei Geräten gleichzeitig eintragen.</p>`; return; }
-  let pre=gdCid(); if(!pre){ try{ pre=localStorage.getItem('gd_cid')||''; }catch(e){} }
-  b.innerHTML=`<p class="note" style="margin-top:0">Damit iPhone und iPad dieselben Zählerstände und Fotos haben. Auf jedem Gerät einmal einrichten – mit derselben Google-Client-ID und demselben Abgleich-Passwort. Die Einrichtung dauert etwa 15 Minuten und ist nur für das erste Gerät nötig. Einfacher geht der Umzug mit einer Sicherung.</p>
-    <label class="f">Google-Client-ID<input id="gdCidIn" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="123456-abc….apps.googleusercontent.com" value="${esc(pre)}"></label>
+  const vid=(v=>/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(v)?v:'')(String((window.APP_VENDOR||{}).googleClientId||'').trim()); let pre=gdCid()||vid; const ein=!!vid&&pre===vid; if(!pre){ try{ pre=localStorage.getItem('gd_cid')||''; }catch(e){} }
+  b.innerHTML=`<p class="note" style="margin-top:0">Damit iPhone und iPad dieselben Zählerstände und Fotos haben. ${ein?'Auf jedem Gerät dasselbe Google-Konto und dasselbe Abgleich-Passwort nehmen.':'Auf jedem Gerät einmal einrichten – mit derselben Google-Client-ID und demselben Abgleich-Passwort. Die Einrichtung dauert etwa 15 Minuten und ist nur für das erste Gerät nötig. Einfacher geht der Umzug mit einer Sicherung.'}</p>
+    <label class="f"${ein?' hidden':''}>Google-Client-ID<input id="gdCidIn" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="123456-abc….apps.googleusercontent.com" value="${esc(pre)}"></label>
     <label class="f">Abgleich-Passwort (auf allen Geräten gleich, mind. 10 Zeichen)<input id="gdPwIn" type="password" autocomplete="new-password"></label>
     <div class="actions"><button class="btn" id="gdSetupB">Mit Google Drive verbinden</button></div>
-    <p class="note">In der Google Cloud Console bei der Client-ID als <b>Autorisierte Weiterleitungs-URI</b> eintragen: <b>${esc(gdRedir())}</b> (JavaScript-Ursprung: <b>${esc(location.origin)}</b>).</p>`;
+    <p class="note"${ein?' hidden':''}>In der Google Cloud Console bei der Client-ID als <b>Autorisierte Weiterleitungs-URI</b> eintragen: <b>${esc(gdRedir())}</b> (JavaScript-Ursprung: <b>${esc(location.origin)}</b>).</p>`;
 }
 $('#gdCard').addEventListener('click',e=>{
   const id=e.target.id;
