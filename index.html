@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Stromstand">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data: https://www.googleapis.com https://api.anthropic.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="theme-color" content="#1E2326">
+<script>try{var t=localStorage.getItem("ss_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Stromstand</title>
 <style>
 /* VOICE: ruhig, sachlich, ein Werkzeug fürs Monatsende
@@ -21,7 +22,7 @@
    LAYOUT: Kopf mit Jahresleiste, Inhalt bis 1240px, unten Tab-Leiste (iPhone), oben Navigation (iPad) */
 :root{color-scheme:light dark;
 --bg:light-dark(#F5F5F2,#121517);--card:light-dark(#FFFFFF,#1B2023);--ink:light-dark(#16191B,#ECEEEF);--mut:light-dark(#62696E,#9AA3A8);
---line:light-dark(#E3E4E0,#2A3135);--head:#1E2326;--sun:#FFC21A;--prod:#F2B705;--self:#F26B21;--feed:#1B9AAA;--grid:#5B5FC7;--neg:#D3343A;--pos:#1F9D55;
+--line:light-dark(#E3E4E0,#2A3135);--head:#1E2326;--sun:#FFC21A;--prod:#F2B705;--self:#F26B21;--feed:#1B9AAA;--grid:#5B5FC7;--neg:light-dark(#CC2F35,#FF858A);--pos:light-dark(#147A3E,#47C481);--gold:light-dark(#8F6A00,#F2B705);
 --safeT:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--safeB:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -90,7 +91,7 @@ tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
 .meter{background:var(--head);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
 .meter .mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .meter .mh b{font-size:17px}
-.meter .mh i{font-style:normal;font-size:12px;background:var(--c);color:#1E2326;font-weight:700;border-radius:6px;padding:2px 8px}
+.meter .mh i{color:var(--ct,#1E2326)!important;font-style:normal;font-size:12px;background:var(--c);color:#1E2326;font-weight:700;border-radius:6px;padding:2px 8px}
 .roll{display:flex;align-items:center;gap:8px;background:#0E1112;border-radius:12px;padding:6px 10px;border:2px solid #384046}
 .roll:focus-within{border-color:var(--sun)}
 .roll input{flex:1;background:transparent;border:0;color:#fff;font:700 34px/1.1 -apple-system,system-ui,sans-serif;letter-spacing:2px;outline:none;width:100%;min-height:48px}
@@ -110,7 +111,7 @@ label.f input,label.f select,label.f textarea{display:block;width:100%;margin-to
 .btn{appearance:none;border:0;border-radius:12px;padding:12px 18px;font:700 16px system-ui,sans-serif;min-height:46px;cursor:pointer;background:var(--sun);color:#1E2326}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .btn.dark{background:var(--head);color:#fff}
-.btn.red{background:var(--neg);color:#fff}
+.btn.red{background:#CC2F35;color:#fff}
 .btn:focus-visible,.years button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .form2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
@@ -290,7 +291,7 @@ summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-rad
         <div class="actions" style="margin:0 0 12px"><button class="btn dark" id="aiAllB" hidden>✨ Zähler per Foto ablesen (KI)</button></div>
         <div id="meters"></div>
         <label class="f">Notiz (optional)<input id="eNote" maxlength="200" placeholder="z. B. Zählerwechsel, Ablesung durch Netzbetreiber"></label>
-        <div class="actions"><button class="btn" id="eSave">Speichern</button><button class="btn ghost" id="eDel" hidden>Eintrag löschen</button></div>
+        <div class="actions"><button class="btn" id="eSave">Speichern</button><button class="btn ghost" id="eDel" hidden>Eintrag löschen</button><button class="btn ghost" id="eMeld">✉ Zählerstand melden</button></div>
       </div>
       <div>
         <div class="card" id="ePreview"></div>
@@ -385,6 +386,7 @@ summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-rad
   <section class="view" id="v-einstellungen">
     <h1>Optionen</h1>
     <p class="sub">Tippe auf einen Bereich, um ihn zu öffnen.</p>
+    <div class="card" style="margin-bottom:14px"><h2 id="thmH">Darstellung</h2><div class="chips" id="thm" role="group" aria-labelledby="thmH" style="margin:10px 0 0"><button type="button" data-thm="">Auto</button><button type="button" data-thm="light">Hell</button><button type="button" data-thm="dark">Dunkel</button></div><p class="note" style="margin-bottom:0">Auto folgt der Einstellung deines Geräts.</p></div>
     <div class="grid g2">
       <div><details class="card fold" id="tarCard" open><summary><h2>Tarife und Abschläge</h2></summary>
           <p class="note" style="margin-top:0">Preise stehen auf deiner Stromrechnung. Cent oder Euro eintragen, die App erkennt beides (32 oder 0,32). Abschläge: Summe des ganzen Jahres.</p>
@@ -407,6 +409,7 @@ summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-rad
             <label class="btn ghost" style="display:inline-flex;align-items:center">Sicherung laden<input type="file" id="bkIn" accept=".json,application/json" hidden></label>
             <button class="btn red" id="reset">Eigene Einträge zurücksetzen</button>
           </div>
+          <h3 style="margin:20px 0 4px;font-size:17px">Frühere Stände</h3><p class="note" style="margin-top:0">Vor jedem Löschen und Ändern und einmal am Tag merkt sich die App den Stand, ohne Fotos. Die letzten 12 kannst du zurückholen. Sie ersetzen keine Sicherung.</p><div class="list" id="ptsL"></div>
         </details><details class="card fold" id="secCard"><summary><h2>App-Sperre und Löschen</h2></summary>
           <div id="secBody"></div>
           <div class="actions"><button class="btn red" id="wipeAll">Alle Daten löschen</button></div>
@@ -482,7 +485,7 @@ summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-rad
 const EMPTY_SEED={y:{},y2014:[],water:[]};
 let SEED = EMPTY_SEED;
 let LOCK = '2026-12';                 // ab hier frei erfassbar (wird aus den Daten berechnet)
-const APP_VERSION='1.7.0';
+const APP_VERSION='1.8.0';
 const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const MONL = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const C = {prod:'#F2B705',self:'#F26B21',feed:'#1B9AAA',grid:'#5B5FC7',net:'#9AA3A8',water:'#2E86DE'};
@@ -668,14 +671,14 @@ async function recryptPhotos(fromKey,toKey){
 async function enableLock(pw,al){
   DKRAW=rnd(32); const key=await importDK(DKRAW), rc=newRecovery(), m={v:1,iter:ITER,al:+al||5,since:new Date().toISOString().slice(0,10)};
   await setPwWrap(m,pw); await setRcWrap(m,rc);
-  await IDB.put('lock',m); LMETA=m; DK=key;
+  const pts=await ptsGet(); await IDB.put('lock',m); LMETA=m; DK=key; await ptsPut(pts);
   await IDB.put('state',await sealState(JSON.parse(JSON.stringify(S)))); await recryptPhotos(null,key);
   return rc;
 }
 // Aufheben: zuerst Daten entschlüsselt schreiben, dann Schlüssel-Info löschen
 async function disableLock(){
-  const key=DK; await IDB.put('state',JSON.parse(JSON.stringify(S))); await recryptPhotos(key,null);
-  await IDB.req('kv','readwrite',o=>o.delete('lock')); LMETA=null; DK=null; DKRAW=null; if(NATIVE) await bioForget();
+  const key=DK, pts=await ptsGet(); await IDB.put('state',JSON.parse(JSON.stringify(S))); await recryptPhotos(key,null);
+  await IDB.req('kv','readwrite',o=>o.delete('lock')); LMETA=null; DK=null; DKRAW=null; await ptsPut(pts); if(NATIVE) await bioForget();
 }
 async function unlockWithPw(pw){DKRAW=await unwrapRaw(pw,LMETA.sp,LMETA.wp,LMETA.iter); DK=await importDK(DKRAW);}
 async function unlockWithRc(rc){DKRAW=await unwrapRaw(normRC(rc),LMETA.sr,LMETA.wr,LMETA.iter); DK=await importDK(DKRAW);}
@@ -893,6 +896,9 @@ function chartOn(canvas,spec){
   if(!canvas._ro){canvas._ro=new ResizeObserver(()=>paint(canvas)); canvas._ro.observe(canvas.parentElement);}
   paint(canvas);
 }
+function themeNow(){ return document.documentElement.dataset.theme||''; }
+function renderTheme(){ document.querySelectorAll('#thm button').forEach(b=>{ const on=b.dataset.thm===themeNow(); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
+function setTheme(t){ try{ t?localStorage.setItem('ss_theme',t):localStorage.removeItem('ss_theme'); }catch(e){} if(t) document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; renderTheme(); renderAll(); }
 function isDark(){const t=document.documentElement.dataset.theme; return t? t==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;}
 function paint(canvas){
   const spec=charts.get(canvas); if(!spec) return;
@@ -959,7 +965,7 @@ function lastMonthCard(y){
   const it=(f,n,c,lower)=>{const v=L.k[f], p=P[f]; let d=''; if(v!=null&&p){const pc=(v-p)/p*100; const bad=lower?pc>0:pc<0; d=`<span class="${bad?'up':'down'}">${pc>=0?'+':''}${nf(pc,0)} %</span>`;}
     return `<div><span class="muted" style="font-size:13px">${n}</span><b class="num" style="display:block;font-size:24px;color:${c}">${kwh(v)}</b><span style="font-size:13px">${d||'&nbsp;'} <span class="muted">${p!=null?'Vj. '+kwh(p):''}</span></span></div>`;};
   $('#lastCard').innerHTML=`<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${MONL[L.m-1]} ${y}</h2><span class="muted" style="font-size:14px">${gapN>1?`<b style="color:var(--neg)">enthält ${gapN} Monate</b> · kWh`:'letzter Monat · kWh · Vergleich Vorjahresmonat'}</span></div>
-    <div style="display:grid;grid-template-columns:repeat(${PV()?4:2},minmax(0,1fr));gap:8px;margin-top:10px">${it('grid','Netzbezug','var(--grid)',true)}${PV()?it('prod','Produziert','#C99700')+it('self','Eigenstrom','var(--self)')+it('feed','Verkauft','var(--feed)'):`<div><span class="muted" style="font-size:13px">Kosten</span><b class="num" style="display:block;font-size:24px">${tariffAt(y,L.m).price!=null?eur(L.k.grid*tariffAt(y,L.m).price):'–'}</b></div>`}</div></div>`;
+    <div style="display:grid;grid-template-columns:repeat(${PV()?4:2},minmax(0,1fr));gap:8px;margin-top:10px">${it('grid','Netzbezug','var(--grid)',true)}${PV()?it('prod','Produziert','var(--gold)')+it('self','Eigenstrom','var(--self)')+it('feed','Verkauft','var(--feed)'):`<div><span class="muted" style="font-size:13px">Kosten</span><b class="num" style="display:block;font-size:24px">${tariffAt(y,L.m).price!=null?eur(L.k.grid*tariffAt(y,L.m).price):'–'}</b></div>`}</div></div>`;
 }
 let chSel='Verbrauch';
 function renderYear(){
@@ -1042,7 +1048,7 @@ function renderEntry(key){
   $('#eMonth').innerHTML=opts.map(k=>`<option value="${k}" ${k===eKey?'selected':''}>${MONL[+k.slice(5)-1]} ${k.slice(0,4)} – Stand ${lastDay(+k.slice(0,4),+k.slice(5))}.${k.slice(5)}.${S.entries[k]?(S.entries[k].est?' (geschätzt)':' ✓'):''}</option>`).join('');
   const en=S.entries[eKey]||{};
   $('#meters').innerHTML=AM().map(M=>{const pr=prevReadingAt(eKey,M.x), prev=pr?pr.v:null; const sws=pr?swapsBetween(M.x,endDate(pr.key),endDate(eKey)):[];
-    return `<div class="meter" style="--c:${M.c}"><div class="mh"><b>${M.name}${S.settings[MKEY[M.x]]?` <span style="font-weight:500;color:#9AA4A9;font-size:14px">Nr. ${esc(S.settings[MKEY[M.x]])}</span>`:''}</b><i>${M.tag}</i></div>
+    return `<div class="meter" style="--c:${M.c}${M.x==='g'?';--ct:#fff':''}"><div class="mh"><b>${M.name}${S.settings[MKEY[M.x]]?` <span style="font-weight:500;color:#9AA4A9;font-size:14px">Nr. ${esc(S.settings[MKEY[M.x]])}</span>`:''}</b><i>${M.tag}</i></div>
     <div class="roll"><input class="num" id="in-${M.x}" inputmode="decimal" placeholder="Neuer Stand" value="${en[M.x]!=null?String(en[M.x]).replace('.',','):''}" aria-label="${M.name} Zählerstand"><span>kWh</span></div>
     <div class="info"><span>Letzter Stand${pr?' '+fmtD(endDate(pr.key)):''}: ${prev!=null?kwh(prev):'–'}</span><span>Monat: <span class="delta" id="d-${M.x}">–</span></span></div>
     <div class="camrow"><button class="btn" type="button" data-cam="${M.x}">📷 Foto &amp; ablesen</button><img class="thumb" alt="Zählerfoto" data-view="${eKey}_${M.x}" hidden></div>
@@ -1276,7 +1282,7 @@ async function revokeOcr(){
 $('#wipeAll').addEventListener('click',()=>backupFirst('Danach sind alle Daten auf diesem Gerät gelöscht.',()=>ask('Wirklich ALLE Daten auf diesem Gerät löschen – Einträge, Startdaten, Fotos, Einstellungen und App-Sperre? Das lässt sich nicht rückgängig machen.','Endgültig löschen',async()=>{
   try{ IDB.db&&IDB.db.close(); }catch(e){} IDB.db=null;
   await new Promise(r=>{try{const q=indexedDB.deleteDatabase('stromstand'); q.onsuccess=q.onerror=q.onblocked=()=>r();}catch(e){r();}});
-  try{ localStorage.removeItem(KEY); ['cid','on','tok','last'].forEach(k=>localStorage.removeItem('ss_gd_'+k)); localStorage.removeItem('ss_has'); }catch(e){} await revokeOcr(); if(NATIVE){ await bioForget(); try{ const LN=CAP().LocalNotifications; const p=await LN.getPending(); if(p.notifications.length) await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))}); }catch(e){} }
+  try{ localStorage.removeItem(KEY); ['cid','on','tok','last'].forEach(k=>localStorage.removeItem('ss_gd_'+k)); localStorage.removeItem('ss_theme'); localStorage.removeItem('ss_has'); }catch(e){} await revokeOcr(); if(NATIVE){ await bioForget(); try{ const LN=CAP().LocalNotifications; const p=await LN.getPending(); if(p.notifications.length) await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))}); }catch(e){} }
   location.hash=''; location.reload();
 })));
 
@@ -1447,6 +1453,36 @@ document.addEventListener('focusout',()=>setTimeout(()=>{ if(GD.dirty&&!gdEditin
 
 function monSel(id,val,back,fwd){ const o=[]; let k=nowKey(); for(let i=0;i<fwd;i++) k=nextKey(k); for(let i=0;i<=back+fwd;i++){ o.push(k); k=prevKey(k); } if(val&&!o.includes(val)) o.push(val);
   return `<select id="${id}">${o.map(k=>`<option value="${k}" ${k===val?'selected':''}>${MONL[+k.slice(5)-1]} ${k.slice(0,4)}</option>`).join('')}</select>`; }
+/* ---------- Wiederherstellungspunkte: frühere Stände, nur auf diesem Gerät ---------- */
+const PTS_MAX=12;
+async function ptsGet(){ try{ const o=await openState(await IDB.get('points')); return o&&Array.isArray(o.L)?o.L:[]; }catch(e){ return []; } }
+async function ptsPut(L){ await IDB.put('points',await sealState({L})); }
+async function point(why){ if(S.demo||!loadOk||(!Object.keys(S.entries).length&&!Object.keys(S.water).length&&!S.events.some(e=>!e.hist))) return;
+  try{ const d=JSON.parse(JSON.stringify(S)); delete d.gsync; delete d.ai; const L=await ptsGet(); L.unshift({t:Date.now(),why,d}); while(L.length>PTS_MAX) L.pop(); await ptsPut(L); if($('#ptsL')) renderPts(); }catch(e){} }
+async function pointDaily(){ const L=await ptsGet(); if(!L.length||(Date.now()-L[0].t>20*36e5&&(S.updated||0)>L[0].t)) await point('Tagesstand'); }
+async function renderPts(){ const L=await ptsGet(), B=$('#ptsL'); if(!B) return;
+  B.innerHTML=L.length?L.map((p,i)=>`<div class="it"><div><b>${new Date(p.t).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}</b><div class="muted" style="font-size:14px">${esc(p.why)} · ${Object.keys(p.d.entries||{}).length} Monate</div></div><button class="btn ghost" data-pt="${i}" style="min-height:44px;padding:8px 14px">Zurückholen</button></div>`).join(''):'<p class="muted" style="margin:0">Noch keiner. Der erste entsteht von selbst, sobald eigene Werte da sind.</p>'; }
+async function pointBack(i){ const p=(await ptsGet())[i]; if(!p) return; await point('vor dem Zurückholen');
+  S=normalize(Object.assign(JSON.parse(JSON.stringify(p.d)),{gsync:S.gsync||null,ai:S.ai||null,mt:S.mt,del:S.del,lastBackup:S.lastBackup})); LOCK=computeLock(S); eKey=null; await save(); renderAll(); renderPts(); toast('Stand zurückgeholt'); }
+/* ---------- Zählerstand an den Versorger melden (über das eigene E-Mail-Programm) ---------- */
+function meldText(x){ const l=lastReading(x), s=S.settings; if(!l) return null; const sw=S.events.filter(e=>e.kind==='swap'&&e.meter===x&&e.date>l.date).sort((a,b)=>a.date<b.date?-1:1)[0], no=sw?sw.oldNo||'':s[MKEY[x]]||'';   // nach einem Wechsel gehört der letzte Stand noch zum alten Zähler
+  return {subj:`Zählerstand${s.customer?' Kundennummer '+s.customer:''}`,body:['Guten Tag,','','hiermit melde ich meinen Zählerstand.','',`Zähler: ${MNAME[x]}`,no?`Zählernummer: ${no}`:'',`Zählerstand: ${nf(l.v,l.v%1?(x==='w'?3:1):0)} ${unitOf(x)}`,`Ablesedatum: ${fmtD(l.date)}`,s.customer?`Kundennummer: ${s.customer}`:'',[s.street,s.city].filter(Boolean).length?`Verbrauchsstelle: ${[s.street,s.city].filter(Boolean).join(', ')}`:'','','Mit freundlichen Grüßen',s.name||''].filter((z,i,a)=>z||(a[i-1]&&i<a.length-1)).join('\n')}; }
+function openMeld(x){ const L=['g','e','w'].filter(k=>ACTIVE().includes(k)&&lastReading(k)); if(!L.length){toast('Bitte zuerst einen Zählerstand eintragen');return;} x=L.includes(x)?x:L[0]; const m=meldText(x);
+  sheet(`<h2>Zählerstand melden</h2><p class="note" style="margin-top:0">Die App bereitet die Nachricht vor. Verschickt wird sie erst von dir, in deinem E-Mail-Programm.</p>
+    <label class="f">Zähler<select id="mdX">${L.map(k=>`<option value="${k}" ${k===x?'selected':''}>${MNAME[k]}</option>`).join('')}</select></label>
+    <label class="f">E-Mail des Versorgers<input id="mdTo" type="email" autocomplete="off" value="${esc(S.settings[x==='w'?'waterMail':'supplierMail']||'')}" placeholder="service@beispiel.de"></label>
+    <label class="f">Text<textarea id="mdT" rows="11" style="width:100%;font:15px/1.45 system-ui,sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">${esc(m.body)}</textarea></label>
+    <div class="actions sticky"><button class="btn" id="mdGo">E-Mail öffnen</button><button class="btn ghost" id="mdC">Text kopieren</button><button class="btn ghost" id="mdQ">Schließen</button></div>`);
+  $('#mdX').onchange=e=>openMeld(e.target.value); $('#mdQ').onclick=closeModal;
+  $('#mdC').onclick=async()=>{ try{ await navigator.clipboard.writeText($('#mdT').value); toast('Text kopiert'); }catch(e){ $('#mdT').select(); toast('Bitte den markierten Text kopieren'); } };
+  $('#mdGo').onclick=()=>{ const to=$('#mdTo').value.trim(); if(to&&!/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(to)){toast('Bitte die E-Mail-Adresse prüfen');return;} S.settings[x==='w'?'waterMail':'supplierMail']=to; save();
+    extAt=Date.now(); location.href='mailto:'+to+'?subject='+encodeURIComponent(m.subj)+'&body='+encodeURIComponent($('#mdT').value.replace(/\n/g,'\r\n')); }; }
+// Auffälliges vor dem Speichern: kleiner als davor, größer als danach, mehr verkauft als erzeugt, untypisch
+function entryWarn(key,en){ const k=entryKwh(key,en), out=[]; 
+  AM().forEach(M=>{ if(k[M.f]!=null&&k[M.f]<0) out.push(`${M.name}: kleiner als der letzte Stand. Bei einem Zählerwechsel bitte zuerst unten einen Sondereintrag anlegen.`);
+    let n=nextKey(key); for(let i=0;i<24;i++,n=nextKey(n)){ const e=S.entries[n]; if(e&&!e.est&&e[M.x]!=null){ if(en[M.x]!=null&&en[M.x]>e[M.x]&&!swapsBetween(M.x,endDate(key),endDate(n)).length) out.push(`${M.name}: größer als der Stand vom ${fmtD(endDate(n))} (${kwh(e[M.x])}).`); break; } } });
+  if(k.prod!=null&&k.feed!=null&&k.prod>=0&&k.feed>k.prod) out.push('Mehr verkauft als erzeugt. Sind PV-Zähler und Einspeisezähler vertauscht?');
+  return out.concat(plausi(key,k)); }
 /* ---------- Musterdaten zum Ausprobieren ---------- */
 function loadDemo(){ const pv=[95,190,390,520,640,670,680,590,430,270,120,80], us=[340,300,300,270,255,240,245,250,260,295,325,350], fy=[1,.96,1.04]; let p=12400,e=7100,g=18350; const due=prevKey(nowKey()), y0=+due.slice(0,4)-2; S=normalize(defState()); S.demo=true; S.start={key:(y0-1)+'-12',p,e,g,w:412.4};
   for(let k=y0+'-01';k<=due;k=nextKey(k)){ const y=+k.slice(0,4)-y0, m=+k.slice(5)-1, P=Math.round(pv[m]*fy[y]*(1+((m*7+y*5)%9-4)/90)), U=Math.round(us[m]*(1+((m*5+y*3)%7-3)/80)*(1-y*.02)), s=Math.round(Math.min(P*.42,U*.62)); p+=P; e+=P-s; g+=U-s; S.entries[k]={p,e,g}; }
@@ -1597,7 +1633,7 @@ function renderSolar(){
   chartOn($('#cSolarY'),yearly); chartOn($('#cSolarQ'),quote);
   // Heatmap
   let mx=0; const ys=years(); ys.forEach(y=>sumYear(y).rows.forEach(r=>{if(r.k)mx=Math.max(mx,r.k.prod);}));
-  $('#heat').innerHTML=`<tr><th>Jahr</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th class="n">Summe</th></tr>`+ys.map(y=>{const s=sumYear(y); return `<tr><th>${y}</th>${s.rows.map(r=>{if(!r.k)return '<td class="muted">·</td>'; const a=r.k.prod/mx; return `<td style="background:rgba(242,183,5,${(0.08+a*0.85).toFixed(2)});color:${a>0.55?'#1E2326':'inherit'}">${nf(r.k.prod,0)}</td>`;}).join('')}<td class="n"><b>${s.n?nf(s.prod,0):'–'}</b></td></tr>`;}).join('')
+  $('#heat').innerHTML=`<tr><th>Jahr</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th class="n">Summe</th></tr>`+ys.map(y=>{const s=sumYear(y); return `<tr><th>${y}</th>${s.rows.map(r=>{if(!r.k)return '<td class="muted">·</td>'; const a=r.k.prod/mx; return `<td style="background:rgba(242,183,5,${(0.08+a*0.85).toFixed(2)});color:${a>(isDark()?.55:.4)?'#0D1012':isDark()?'#fff':'#16191B'}">${nf(r.k.prod,0)}</td>`;}).join('')}<td class="n"><b>${s.n?nf(s.prod,0):'–'}</b></td></tr>`;}).join('')
     +(bestM?`<tr><td colspan="14" class="muted" style="text-align:left;font-family:system-ui">Stärkster Monat: ${MONL[bestM.m-1]} ${bestM.y} mit ${kwh(bestM.v)} kWh</td></tr>`:'');
   $('#sTable').innerHTML=`<tr><th>Jahr</th><th class="n">Produziert</th><th class="n">Eigenstrom</th><th class="n">Verkauft</th><th class="n">Netzbezug</th><th class="n">Autarkie</th><th class="n">Eigenverbr.-Quote</th><th class="n">Erlös Verkauf</th><th class="n">Ersparnis Eigenstrom</th></tr>`+
     [s14.n&&{...s14,y:2014},...ss].filter(Boolean).map(s=>{const t=tariffAt(s.y,12); return `<tr><td>${s.y}${s.n<12?` <span class="muted">(${s.n} Mon.)</span>`:''}</td><td class="n">${kwh(s.prod)}</td><td class="n">${kwh(s.self)}</td><td class="n">${kwh(s.feed)}</td><td class="n">${s.hasGrid?kwh(s.grid):'–'}</td><td class="n">${s.autarky!=null?nf(s.autarky*100,0)+' %':'–'}</td><td class="n">${s.selfRate!=null?nf(s.selfRate*100,0)+' %':'–'}</td><td class="n">${t.tariff!=null&&!H14(s.y)?eur(cash(s.y,s,'feed','tariff')):'–'}</td><td class="n">${t.price!=null&&!H14(s.y)?eur(cash(s.y,s,'self','price')):'–'}</td></tr>`;}).join('');
@@ -1796,6 +1832,7 @@ function openEdit(key){
   if($('#edReset')) $('#edReset').onclick=()=>{delete S.edits[key]; save(); closeModal(); renderAll(); toast('Original wiederhergestellt');};
 }
 function closeModal(){$('#modal').classList.remove('on'); $('#sheet').oninput=$('#sheet').onchange=null; $('#sheet').classList.remove('wide');}
+function askWarn(W,cb){ sheet(`<h2>Bitte kurz prüfen</h2>${W.map(t=>`<p>⚠ ${esc(t)}</p>`).join('')}<div class="actions"><button class="btn" id="awN">Noch mal ansehen</button><button class="btn ghost" id="awY">Stimmt, speichern</button></div>`); $('#awN').onclick=closeModal; $('#awY').onclick=()=>{closeModal();cb();}; }
 function ask(text,yes,cb){
   $('#sheet').innerHTML=`<h2>${esc(text)}</h2><div class="actions"><button class="btn red" id="aYes">${esc(yes)}</button><button class="btn ghost" id="aNo">Abbrechen</button></div>`;
   $('#modal').classList.add('on'); $('#aNo').onclick=closeModal; $('#aYes').onclick=()=>{closeModal();cb();};
@@ -2146,18 +2183,19 @@ $('#meters').addEventListener('input',updatePreview);
 $('#eSave').addEventListener('click',()=>{
   const en=readForm();
   if(AM().some(M=>en[M.x]==null)){toast(PV()?'Bitte alle drei Zählerstände eintragen':'Bitte den Zählerstand eintragen'); return;}
-  const k=entryKwh(eKey,en); const bad=AM().filter(M=>k[M.f]!=null&&k[M.f]<0);
-  const doSave=()=>{S.entries[eKey]=en; reEst(); save(); haptic('ok'); const y=+eKey.slice(0,4); curYear=y; toast(`${MONL[+eKey.slice(5)-1]} ${y} gespeichert`); eKey=nextOpenKey(); renderYears(); renderEntry(eKey);};
-  if(bad.length) ask(`${bad.map(b=>b.name).join(', ')}: Stand ist kleiner als im Vormonat. Trotzdem speichern? (Bei Zählerwechsel bitte zuerst unten einen Sondereintrag anlegen.)`,'Trotzdem speichern',doSave); else doSave();
+  const doSave=async()=>{ if(S.entries[eKey]&&!S.entries[eKey].est) await point('vor dem Ändern: '+MONL[+eKey.slice(5)-1]+' '+eKey.slice(0,4)); S.entries[eKey]=en; reEst(); save(); haptic('ok'); const y=+eKey.slice(0,4); curYear=y; toast(`${MONL[+eKey.slice(5)-1]} ${y} gespeichert`); eKey=nextOpenKey(); renderYears(); renderEntry(eKey);};
+  const W=entryWarn(eKey,en); if(W.length) askWarn(W,doSave); else doSave();
 });
-$('#eDel').addEventListener('click',()=>ask(`Eintrag ${MONL[+eKey.slice(5)-1]} ${eKey.slice(0,4)} löschen?`,'Löschen',()=>{delete S.entries[eKey]; reEst(); ['p','e','g'].forEach(x=>{const k=eKey+'_'+x; if(PHOTOS.has(k)){PHOTOS.delete(k); IDB.pdel(k).catch(()=>{});}}); save(); eKey=null; renderAll(); toast('Eintrag gelöscht');}));
+$('#eDel').addEventListener('click',()=>ask(`Eintrag ${MONL[+eKey.slice(5)-1]} ${eKey.slice(0,4)} löschen?`,'Löschen',async()=>{await point('vor dem Löschen: '+MONL[+eKey.slice(5)-1]+' '+eKey.slice(0,4)); delete S.entries[eKey]; reEst(); ['p','e','g'].forEach(x=>{const k=eKey+'_'+x; if(PHOTOS.has(k)){PHOTOS.delete(k); IDB.pdel(k).catch(()=>{});}}); save(); eKey=null; renderAll(); toast('Gelöscht. Zurückholen: Optionen → Datensicherung');}));
 $('#eList').addEventListener('click',e=>{if(e.target.id==='eMore'){eAll=!eAll; renderEntryList(); return;} const b=e.target.closest('[data-edit]'); if(b){renderEntry(b.dataset.edit); window.scrollTo({top:0,behavior:'smooth'});}});
 // Wasser
 $('#wYear').addEventListener('change',fillWater);
 $('#wRead').addEventListener('input',updWater);
 $('#wSave').addEventListener('click',()=>{const y=+$('#wYear').value, r=pnum($('#wRead').value); if(r==null){toast('Bitte Zählerstand eintragen');return;}
-  S.water[y]={read:r}; save(); haptic('ok'); $('#wYear').value=''; renderWater(); toast('Wasserstand 31.12.'+y+' gespeichert');});
-$('#wDel').addEventListener('click',()=>{const y=+$('#wYear').value; ask('Wasserstand '+y+' löschen?','Löschen',()=>{delete S.water[y]; save(); renderWater(); toast('Gelöscht');});});
+  const go2=()=>{ S.water[y]={read:r}; save(); haptic('ok'); $('#wYear').value=''; renderWater(); toast('Wasserstand 31.12.'+y+' gespeichert'); }, ys=Object.keys(S.water).map(Number), nx=ys.filter(z=>z>y).sort((a,b)=>a-b)[0], W=[];
+  const lw=lastWaterBefore(y); if(lw&&lw.v!=null&&segUse(lw.v,r,swapsBetween('w',lw.y+'-12-31',y+'-12-31'))<0) W.push(`Kleiner als der letzte Stand (${nf(lw.v,2)} m³). Bei einem Zählerwechsel bitte zuerst einen Sondereintrag anlegen.`); if(nx&&r>S.water[nx].read&&!swapsBetween('w',y+'-12-31',nx+'-12-31').length) W.push(`Größer als der Stand vom 31.12.${nx}.`);
+  if(W.length) askWarn(W,go2); else go2();});
+$('#wDel').addEventListener('click',()=>{const y=+$('#wYear').value; ask('Wasserstand '+y+' löschen?','Löschen',async()=>{await point('vor dem Löschen: Wasser '+y); delete S.water[y]; save(); renderWater(); toast('Gelöscht. Zurückholen: Optionen → Datensicherung');});});
 $('#wTable').addEventListener('click',e=>{const tr=e.target.closest('tr.click'); if(tr){$('#wYear').value=tr.dataset.wy; fillWater(); window.scrollTo({top:0,behavior:'smooth'});}});
 $('#wSonder').addEventListener('click',e=>{e.preventDefault(); go('erfassen'); fillEvent(null); $('#xMeter').value='w'; ($('#dSonder').open=true,$('#sonder')).scrollIntoView({behavior:'smooth'});});
 // Sondereinträge
@@ -2173,6 +2211,7 @@ $('#xSave').addEventListener('click',()=>{
     const lr=lastBefore(e.meter,e.date); if(lr&&e.old!=null&&e.old<lr.v&&!e.hist){toast(`Endstand ${nf(e.old,1)} ist kleiner als der letzte Stand ${nf(lr.v,1)} (${fmtD(lr.date)})`);return;}}
   else {e.value=pnum($('#xVal').value); if(e.value==null){toast('Bitte Zählerstand eintragen');return;}}
   const note=$('#xNote').value.trim(); if(note)e.note=note;
+  if(S.events.some(x=>x.id!==e.id&&x.date===e.date&&x.meter===e.meter&&x.kind===e.kind)){toast('Diesen Eintrag gibt es schon. Bitte in der Liste „Ändern“ antippen.');return;}
   S.events=S.events.filter(x=>x.id!==e.id); S.events.push(e);
   if(e.kind==='swap'&&e.no){const latest=S.events.filter(x=>x.kind==='swap'&&x.meter===e.meter).sort((a,b)=>a.date<b.date?1:-1)[0]; if(latest&&latest.id===e.id) S.settings[MKEY[e.meter]]=e.no;}
   save(); fillEvent(null); renderEntry(); toast('Sondereintrag gespeichert');});
@@ -2189,7 +2228,7 @@ $('#mtrs').addEventListener('click',e=>{
   if(ed){e.preventDefault(); const ev=S.events.find(x=>x.id===ed.dataset.xedit); if(ev){fillEvent(ev); ($('#dSonder').open=true,$('#sonder')).scrollIntoView({behavior:'smooth'}); addDelBtn();}}
 });
 function addDelBtn(){ if($('#xDelBtn'))return; const d=document.createElement('button'); d.className='btn red'; d.id='xDelBtn'; d.textContent='Löschen'; $('#xCancel').after(d);
-  d.addEventListener('click',()=>ask('Sondereintrag löschen?','Löschen',()=>{S.events=S.events.filter(x=>x.id!==xEdit); save(); fillEvent(null); renderEntry(); toast('Gelöscht');})); }
+  d.addEventListener('click',()=>ask('Sondereintrag löschen?','Löschen',async()=>{await point('vor dem Löschen: Sondereintrag'); S.events=S.events.filter(x=>x.id!==xEdit); save(); fillEvent(null); renderEntry(); toast('Gelöscht. Zurückholen: Optionen → Datensicherung');})); }
 $('#xList').addEventListener('click',e=>{const b=e.target.closest('[data-xedit]'); if(!b)return; const ev=S.events.find(x=>x.id===b.dataset.xedit); if(!ev)return;
   fillEvent(ev); ($('#dSonder').open=true,$('#sonder')).scrollIntoView({behavior:'smooth'});
   $('#xCancel').hidden=false; addDelBtn();});
@@ -2213,6 +2252,9 @@ async function backupWithPhotos(){
   if(ok){S.lastBackup=Date.now(); save(); renderAlerts();} return ok;
 }
 $('#bkOutP').addEventListener('click',backupWithPhotos);
+$('#eMeld').addEventListener('click',()=>openMeld('g'));
+$('#bkCard').addEventListener('toggle',()=>{ if($('#bkCard').open) renderPts(); });
+$('#ptsL').addEventListener('click',e=>{ const b=e.target.closest('[data-pt]'); if(b) ask('Diesen Stand zurückholen? Der jetzige Stand wird vorher gemerkt.','Zurückholen',()=>pointBack(+b.dataset.pt)); });
 // Vor dem Löschen: Sicherung anbieten (danach jederzeit ohne Google per „Sicherung laden“ wieder einspielbar)
 function backupFirst(what,next){
   sheet(`<h2>Vorher eine Sicherung exportieren?</h2><p class="note" style="margin-top:0">${what} Mit einer Sicherungsdatei (z. B. in iCloud Drive) kannst du alles später jederzeit über „Sicherung laden“ wieder einspielen – auch ohne Google Drive.</p>
@@ -2261,18 +2303,19 @@ async function importFile(e){const f=e.target.files[0]; if(!f)return; try{let o=
   S.events.filter(e=>e.hist).forEach(h=>{if(!o.events.some(e=>e.id===h.id)) o.events.push(h);});
   if(o.seed) o.histSeeded=true;
   if(!o.settings||!o.settings.name) o.settings=Object.assign({},o.settings||{},S.settings);
-  o.gsync=S.gsync||null; o.ai=S.ai||null; S=normalize(o); GD.snap=null; await save(); gdTrack(); if(gdOn()) gdKick(800);   // mit Abgleich: Sicherung ergänzt, neuere Stände der anderen Geräte bleiben
+  await point('vor dem Laden einer Sicherung'); o.gsync=S.gsync||null; o.ai=S.ai||null; S=normalize(o); GD.snap=null; await save(); gdTrack(); if(gdOn()) gdKick(800);   // mit Abgleich: Sicherung ergänzt, neuere Stände der anderen Geräte bleiben
   closeModal(); wz=null; renderAll(); toast('Sicherung geladen');}catch(err){toast('Datei ist keine gültige Sicherung');} e.target.value='';}
 $('#bkIn').addEventListener('change',importFile); $('#seedIn').addEventListener('change',importFile);
-$('#reset').addEventListener('click',()=>ask('Alle eigenen Einträge, Korrekturen und Wasserstände löschen? Importierte Startdaten bleiben erhalten.'+(gdOn()?' Achtung: Der Abgleich ist eingeschaltet – die Einträge werden auch auf den anderen Geräten gelöscht.':''),'Alles zurücksetzen',()=>{const st=S.settings, sd=S.seed, he=S.events.filter(e=>e.hist); S=normalize(Object.assign(defState(),{settings:st,seed:sd,events:he,histSeeded:true,cfg:S.cfg,start:S.start,tariffs:S.tariffs,setupDone:S.setupDone,legal:S.legal,gsync:S.gsync,ai:S.ai,mt:S.mt,del:S.del,lastBackup:S.lastBackup})); save(); renderAll(); toast('Zurückgesetzt');}));
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>charts.forEach((_,c)=>paint(c)));
+$('#reset').addEventListener('click',()=>backupFirst('Danach sind alle eigenen Einträge weg.',()=>ask('Alle eigenen Einträge, Korrekturen und Wasserstände löschen? Importierte Startdaten bleiben erhalten.'+(gdOn()?' Achtung: Der Abgleich ist eingeschaltet – die Einträge werden auch auf den anderen Geräten gelöscht.':''),'Alles zurücksetzen',async()=>{await point('vor dem Zurücksetzen'); const st=S.settings, sd=S.seed, he=S.events.filter(e=>e.hist); S=normalize(Object.assign(defState(),{settings:st,seed:sd,events:he,histSeeded:true,cfg:S.cfg,start:S.start,tariffs:S.tariffs,setupDone:S.setupDone,legal:S.legal,gsync:S.gsync,ai:S.ai,mt:S.mt,del:S.del,lastBackup:S.lastBackup})); save(); renderAll(); toast('Zurückgesetzt');})));
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>renderAll());
+$('#thm').addEventListener('click',e=>{ const b=e.target.closest('[data-thm]'); if(b) setTheme(b.dataset.thm); }); renderTheme();
 new MutationObserver(()=>charts.forEach((_,c)=>paint(c))).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 document.fonts&&document.fonts.ready.then(()=>charts.forEach((_,c)=>paint(c)));
 
 if(innerWidth>=900) $('#dMonths').open=true;
 renderYears(); go(location.hash.slice(1)||'jahr');
 try{ if(sessionStorage.getItem('ss_selftest')==='1') window.__T={get S(){return S},set S(v){S=v},save:()=>save(),get PHOTOS(){return PHOTOS},IDB,money:y=>money(y,sumYear(y)),sum:y=>sumYear(y),pnum,ppr,demo:()=>loadDemo(),water:()=>waterStats(),est:()=>estimateGaps(),renderAll:()=>renderAll(),SEED:()=>SEED,LOCK:()=>LOCK}; }catch(e){}   // nur für automatische Tests
-if(!gdPre()) loadLocal().then(()=>{renderAll(); GD.snap=null; gdTrack(); const gdNew=gdOn()&&!S.setupDone; if(!S.setupDone&&!Object.keys(S.entries).length&&!gdNew&&!dataGone) openWizard(1); if(NATIVE) scheduleReminders(); if(gdOn()) gdKick(GD.fresh||gdNew?300:2500);});
+if(!gdPre()) loadLocal().then(()=>{renderAll(); pointDaily().then(renderPts); GD.snap=null; gdTrack(); const gdNew=gdOn()&&!S.setupDone; if(!S.setupDone&&!Object.keys(S.entries).length&&!gdNew&&!dataGone) openWizard(1); if(NATIVE) scheduleReminders(); if(gdOn()) gdKick(GD.fresh||gdNew?300:2500);});
 if(!NATIVE && 'serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:'){ navigator.serviceWorker.register('sw.js').then(reg=>{
   reg.addEventListener('updatefound',()=>{const w=reg.installing; w&&w.addEventListener('statechange',()=>{ if(w.state==='installed'&&navigator.serviceWorker.controller) toast('Update geladen – beim nächsten Start aktiv'); });});
 }).catch(()=>{}); }

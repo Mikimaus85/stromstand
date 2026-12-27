@@ -1,3 +1,5 @@
+/* Hell oder Dunkel wie in der App gewählt */
+try{(function(t){if(t==='light'||t==='dark')document.documentElement.style.colorScheme=t})(localStorage.getItem('ss_theme'))}catch(e){}
 /* Anbieter-Angaben für Impressum, Datenschutz und Hilfe von Stromstand.
    Auf GitHub ändern: Datei antippen → Stift-Symbol → Werte zwischen den '…' ersetzen → „Commit changes“.
    Pflicht nach § 5 DDG: Name, vollständige Anschrift und E-Mail-Adresse.
