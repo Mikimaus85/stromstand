@@ -1,20 +1,19 @@
 // Stromstand – Offline-Cache. Bei jedem Update VERSION erhöhen.
-const VERSION = 'stromstand-v19';
+const VERSION = 'stromstand-v13';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
-  './hilfe.html', './datenschutz.html', './impressum.html', './nutzungsbedingungen.html', './anbieter.js', './werbung.html', './icon-32.png', './erinnerung.ics', './erinnerung-wasser.ics'];
-const RUNTIME = 'stromstand-ocr-2';   // Texterkennung: große Dateien, erst bei Bedarf laden und dann behalten
-const OCR = /\/(tesseract[\w.-]*\.js|worker\.min\.js|eng\.traineddata\.gz)$/;
+  './hilfe.html', './datenschutz.html', './impressum.html', './nutzungsbedingungen.html', './anbieter.js', './erinnerung.ics', './erinnerung-wasser.ics'];
+const RUNTIME = 'stromstand-ocr';   // Texterkennung (Tesseract) vom CDN
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('stromstand') && k !== VERSION && k !== RUNTIME).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== RUNTIME).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin === location.origin && OCR.test(url.pathname)) {           // einmal laden, dann offline aus dem Cache
-    e.respondWith(caches.open(RUNTIME).then(async c => (await c.match(req)) || fetch(req).then(r => { if (r && r.ok) c.put(req, r.clone()); return r; })));
+  if (url.hostname === 'cdn.jsdelivr.net') {           // einmal laden, dann offline aus dem Cache
+    e.respondWith(caches.open(RUNTIME).then(async c => (await c.match(req)) || fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; })));
     return;
   }
   if (url.origin !== location.origin) return;
